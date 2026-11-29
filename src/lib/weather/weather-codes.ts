@@ -39,6 +39,21 @@ export function nowSky(code: number | null, hour: { pct: number | null; mm: numb
   return d;
 }
 
+/**
+ * Icon for a whole day. Open-Meteo's daily code is the most severe of the day, so one drizzly hour
+ * can put a rain cloud on a mostly dry day. Use the same day rule as the accuracy check:
+ * under 0.5 mm = dry day; 2 mm+ with 60%+ = rain likely; anything between = showers possible.
+ */
+export function daySky(code: number | null, pct: number | null, mm: number | null): { label: string; icon: IconKind } {
+  const d = describeCode(code);
+  if (d.icon === "storm") return d;
+  if (mm === null) return d;
+  if (mm >= 2 && (pct ?? 0) >= 60) return d.icon === "rain" || d.icon === "showers" ? d : { label: "Rain likely", icon: "rain" };
+  if (mm >= 0.5 || (pct ?? 0) >= 60) return { label: "Showers possible", icon: "showers" };
+  if (WET.includes(d.icon)) return { label: (pct ?? 0) >= 30 ? "Mostly dry, a shower possible" : "Mostly dry", icon: "partly" };
+  return d;
+}
+
 const DIRS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
 
 /** Compass direction the wind blows FROM. */

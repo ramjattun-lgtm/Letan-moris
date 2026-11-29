@@ -152,7 +152,14 @@ function slotAssessment(
 const worst = (vs: Verdict[]): Verdict =>
   vs.includes("unknown") ? "unknown" : vs.includes("poor") ? "poor" : vs.includes("fair") ? "fair" : "good";
 
-export function assessDay(hourly: HourlyPoint[], daily: DailyPoint[], date: string, daysAhead: number): Assessment[] {
+/**
+ * fromHour: for today, the current hour — hours already gone are ignored, so the plan never
+ * recommends a time that has passed ("best time 07:00–13:00" at 14:00).
+ */
+export function assessDay(hourlyAll: HourlyPoint[], daily: DailyPoint[], date: string, daysAhead: number, fromHour = 0): Assessment[] {
+  const hourly = fromHour > 0 ? hourlyAll.filter((h) => !h.time.startsWith(date) || hourOf(h.time) >= fromHour) : hourlyAll;
+  const startText = h2(Math.max(RULES.outdoorStart, fromHour));
+  const past = (to: number) => fromHour > 0 && fromHour >= to;
   const day = daily.find((d) => d.date === date);
   const dayHours = hourly.filter((h) => h.time.startsWith(date));
   const conf = (base: Confidence = "high") => decayWithLeadTime(base, daysAhead);
@@ -174,7 +181,11 @@ export function assessDay(hourly: HourlyPoint[], daily: DailyPoint[], date: stri
     const am = wetHours.filter((h) => h < 12).length;
     const pm = wetHours.length - am;
     generalSummary =
-      pm > am
+      fromHour >= 12
+        ? wetHours[0] <= fromHour
+          ? "Rain is likely now and at times later today."
+          : `Rain is likely from about ${h2(wetHours[0])}. Do outdoor tasks before then.`
+        : pm > am
         ? "Rain is more likely in the afternoon. Consider doing outdoor tasks earlier."
         : am > pm
           ? "Rain is more likely in the morning. Conditions should improve later."
@@ -185,10 +196,10 @@ export function assessDay(hourly: HourlyPoint[], daily: DailyPoint[], date: stri
     title: "Daily planning",
     verdict: gen.verdict,
     summary: generalSummary,
-    period: `${slotText(RULES.outdoorStart, RULES.outdoorEnd)}`,
+    period: `${slotText(Math.max(RULES.outdoorStart, fromHour), RULES.outdoorEnd)}`,
     reasons: [
       day ? `Day temperatures ${day.tempMin ?? "—"}–${day.tempMax ?? "—"}°C, total rain about ${day.precipitationSum ?? "—"} mm, highest rain chance ${day.rainProbabilityMax ?? "—"}%.` : "",
-      dry.length ? `Longest dry spell: ${slotText(dry[0].from, dry[0].to)}.` : "No dry spell of 2 hours or more between 07:00 and 18:00.",
+      dry.length ? `Longest dry spell: ${slotText(dry[0].from, dry[0].to)}.` : `No dry spell of 2 hours or more between ${startText} and 18:00.`,
     ].filter(Boolean),
     confidence: conf(gen.verdict === "fair" ? "medium" : "high"),
   });
@@ -196,33 +207,32 @@ export function assessDay(hourly: HourlyPoint[], daily: DailyPoint[], date: stri
   // 2. School run (weekdays)
   const wd = weekday(date);
   if (wd >= 1 && wd <= 5) {
-    const am = slotAssessment("Morning", hourly, date, 6, 8);
-    const pm = slotAssessment("Afternoon", hourly, date, 14, 16);
-    out.push({
-      id: "school",
-      title: "School run",
-      verdict: worst([am.verdict, pm.verdict]),
-      summary: `${am.part}. ${pm.part}.`,
-      period: "06:00–08:00 and 14:00–16:00",
-      reasons: [...am.reasons, ...pm.reasons],
-      confidence: conf(),
-    });
+    const slots = [past(8) ? null : slotAssessment("Morning", hourly, date, 6, 8), past(16) ? null : slotAssessment("Afternoon", hourly, date, 14, 16)].filter((x) => x !== null);
+    if (slots.length)
+      out.push({
+        id: "school",
+        title: "School run",
+        verdict: worst(slots.map((x) => x.verdict)),
+        summary: slots.map((x) => `${x.part}.`).join(" "),
+        period: past(8) ? "14:00–16:00" : "06:00–08:00 and 14:00–16:00",
+        reasons: slots.flatMap((x) => x.reasons),
+        confidence: conf(),
+      });
   }
 
   // 3. Commuting
-  const cAm = slotAssessment("Morning", hourly, date, 6, 9);
-  const cPm = slotAssessment("Evening", hourly, date, 16, 19);
+  const cSlots = [past(9) ? null : slotAssessment("Morning", hourly, date, 6, 9), past(19) ? null : slotAssessment("Evening", hourly, date, 16, 19)].filter((x) => x !== null);
   const commuteHours = [...hoursBetween(hourly, date, 6, 9), ...hoursBetween(hourly, date, 16, 19)];
   const gust = maxOf(commuteHours.map((h) => h.windGusts));
-  const commuteReasons = [...cAm.reasons, ...cPm.reasons];
-  let commuteVerdict = worst([cAm.verdict, cPm.verdict]);
-  let commuteSummary = `${cAm.part}. ${cPm.part}.`;
+  const commuteReasons = cSlots.flatMap((x) => x.reasons);
+  let commuteVerdict = cSlots.length ? worst(cSlots.map((x) => x.verdict)) : "unknown";
+  let commuteSummary = cSlots.map((x) => `${x.part}.`).join(" ");
   if (gust !== null && gust >= RULES.commuteGustWarn) {
     commuteVerdict = commuteVerdict === "good" ? "fair" : commuteVerdict;
     commuteSummary += ` Strong gusts up to ${Math.round(gust)} km/h.`;
     commuteReasons.push(`Gusts up to ${Math.round(gust)} km/h during commute hours.`);
   }
-  out.push({ id: "commute", title: "Commuting", verdict: commuteVerdict, summary: commuteSummary, period: "06:00–09:00 and 16:00–19:00", reasons: commuteReasons, confidence: conf() });
+  if (cSlots.length) out.push({ id: "commute", title: "Commuting", verdict: commuteVerdict, summary: commuteSummary, period: past(9) ? "16:00–19:00" : "06:00–09:00 and 16:00–19:00", reasons: commuteReasons, confidence: conf() });
 
   // 4. Outdoor activities
   const outdoorWins = windows(daytime, (h) => isDryHour(h) && (h.windGusts ?? 0) < 50);
@@ -234,8 +244,8 @@ export function assessDay(hourly: HourlyPoint[], daily: DailyPoint[], date: stri
       ? "Forecast not available."
       : outdoorWins.length
         ? `Best time: ${slotText(outdoorWins[0].from, outdoorWins[0].to)}${outdoorWins[1] ? ` (also ${slotText(outdoorWins[1].from, outdoorWins[1].to)})` : ""}.`
-        : "No dry 2-hour window between 07:00 and 18:00. Plan indoor alternatives.",
-    period: slotText(RULES.outdoorStart, RULES.outdoorEnd),
+        : `No dry 2-hour window between ${startText} and 18:00. Plan indoor alternatives.`,
+    period: slotText(Math.max(RULES.outdoorStart, fromHour), RULES.outdoorEnd),
     reasons: [`An hour counts as good when rain chance is under ${RULES.dryProb}%, rain under ${RULES.dryMm} mm and gusts under 50 km/h.`],
     confidence: conf(),
   });
@@ -260,7 +270,7 @@ export function assessDay(hourly: HourlyPoint[], daily: DailyPoint[], date: stri
             return d?.dryBy && d.hours !== null && !d.interruptedByRain ? ` Hang out at ${h2(lw.from)} → dry by about ${d.dryBy.slice(11, 16)} (about ${d.hours} h).` : d && !d.dryBy ? " Thick items may not dry fully today." : "";
           })()}`
         : "No reliable 3-hour drying window today. Consider drying indoors.",
-    period: "08:00–17:00",
+    period: slotText(Math.max(8, fromHour), 17),
     reasons: [
       `Needs ${RULES.laundryMinHours}+ hours in a row with rain chance under ${RULES.laundryProb}% and humidity under ${RULES.laundryHumidity}%.`,
       lw ? `Average humidity in that window: ${Math.round(avg(laundryHours.filter((h) => hourOf(h.time) >= lw.from && hourOf(h.time) < lw.to).map((h) => h.humidity)) ?? 0)}%.` : "",
@@ -300,7 +310,7 @@ export function assessDay(hourly: HourlyPoint[], daily: DailyPoint[], date: stri
       ? "Forecast not available."
       : (beachWins.length ? `Best beach weather: ${slotText(beachWins[0].from, beachWins[0].to)}.` : "Not great beach weather (rain or wind).") +
         (uvMax !== null && uvMax >= RULES.uvHigh ? ` UV very high (${Math.round(uvMax)}) — sun protection essential.` : ""),
-    period: "09:00–17:00",
+    period: slotText(Math.max(9, fromHour), 17),
     reasons: [
       `Good when rain chance is under ${RULES.dryProb}% and wind under ${RULES.beachMaxWind} km/h.`,
       "Weather suitability only — it does not mean the sea is safe. Check sea conditions, lifeguard flags and official warnings.",
@@ -350,7 +360,7 @@ export function assessDay(hourly: HourlyPoint[], daily: DailyPoint[], date: stri
           : kiteAvg < RULES.kiteMinWind
             ? `Too light for most kites (about ${Math.round(kiteAvg)} km/h).`
             : "Too strong or too gusty for most riders today.",
-    period: "07:00–18:00",
+    period: slotText(Math.max(7, fromHour), 18),
     reasons: [
       `Good when wind is ${RULES.kiteMinWind}–${RULES.kiteMaxWind} km/h with gusts under ${RULES.kiteMaxGust} km/h and little rain.`,
       "Model wind at 10 m for the area; local spots (e.g. Le Morne lagoon) can differ. Not a safety assessment.",
@@ -373,7 +383,7 @@ export function assessDay(hourly: HourlyPoint[], daily: DailyPoint[], date: stri
       ? "Forecast not available."
       : (hw.length ? `Best hiking window: ${slotText(hw[0].from, hw[0].to)} — start early.` : "No good 3-hour hiking window (rain, wind, heat or low cloud on the hills).") +
         (prevRain !== null && prevRain >= 2 ? " Trails may be muddy and slippery after overnight rain." : ""),
-    period: "06:00–16:00",
+    period: slotText(Math.max(6, fromHour), 16),
     reasons: [
       `Good when dry, gusts under ${RULES.hikeMaxGust} km/h, feels-like under ${RULES.hikeMaxFeelsLike}°C and low cloud under ${RULES.hikeMaxLowCloud}% (summit views).`,
       "Mountain tops can be cloudier and windier than the forecast area. Tell someone your route.",
@@ -383,7 +393,8 @@ export function assessDay(hourly: HourlyPoint[], daily: DailyPoint[], date: stri
 
   // 11. Solar panels
   const sunHours = dayHours.map((h) => h.solarRadiation);
-  const kwh = sunHours.every((x) => x === null) ? null : Math.round((sunHours.reduce<number>((a, b) => a + (b ?? 0), 0) / 1000) * 10) / 10;
+  // Missing values must read "not available", never "0 kWh".
+  const kwh = sunHours.filter((x) => x == null).length > sunHours.length / 4 ? null : Math.round((sunHours.reduce<number>((a, b) => a + (b ?? 0), 0) / 1000) * 10) / 10;
   out.push({
     id: "solar",
     title: ACTIVITY_LABEL.solar,
@@ -411,8 +422,11 @@ export function assessDay(hourly: HourlyPoint[], daily: DailyPoint[], date: stri
         ? "Forecast not available."
         : bw.length
           ? `Calmer window: ${slotText(bw[0].from, bw[0].to)}. Check waves on the Sea page.`
-          : `Windy on the water (up to about ${Math.round(boatWind)} km/h). Check waves on the Sea page.`,
-    period: "06:00–17:00",
+          : // Say what actually stops it: wind, gusts or rain — not "windy" at 15 km/h.
+            boatWind >= RULES.boatMaxWind || (maxOf(boatHours.map((h) => h.windGusts)) ?? 0) >= RULES.boatMaxGust
+            ? `Windy on the water (up to about ${Math.round(boatWind)} km/h, gusts ${Math.round(maxOf(boatHours.map((h) => h.windGusts)) ?? 0)} km/h). Check waves on the Sea page.`
+            : `Light wind (up to about ${Math.round(boatWind)} km/h), but showers are possible through the day: no 3-hour drier window. Check waves on the Sea page.`,
+    period: slotText(Math.max(6, fromHour), 17),
     reasons: [
       `Calmer when wind is under ${RULES.boatMaxWind} km/h and gusts under ${RULES.boatMaxGust} km/h.`,
       "Weather only — not a sea-safety assessment. Follow official sea warnings and local advice.",

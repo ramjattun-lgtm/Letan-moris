@@ -10,8 +10,8 @@ import type { Forecast } from "@/lib/weather/types";
 import { assessDay } from "@/lib/weather/intelligence/decision-engine.service";
 import { findRainPeriods } from "@/lib/weather/intelligence/rainfall-intelligence.service";
 import { decayWithLeadTime } from "@/lib/weather/intelligence/confidence.service";
-import { addDays, dayLabel, hhmm, todayMU } from "@/lib/time";
-import { describeCode, fmt, uvLabel } from "@/lib/weather/weather-codes";
+import { addDays, dayLabel, hhmm, todayMU, nowMU } from "@/lib/time";
+import { daySky, fmt, uvLabel } from "@/lib/weather/weather-codes";
 import { WeatherIcon } from "@/components/WeatherIcon";
 import { ExploreLink, HeatCard, SkyCard } from "@/components/WellbeingCards";
 import Link from "next/link";
@@ -58,10 +58,10 @@ export default function DayPage() {
               <ConfidenceChip level={decayWithLeadTime("high", ahead)} />
             </div>
             <div className="mt-2 flex items-center gap-3">
-              <WeatherIcon kind={describeCode(day.weatherCode).icon} size={72} />
+              <WeatherIcon kind={daySky(day.weatherCode, day.rainProbabilityMax, day.precipitationSum).icon} size={72} />
               <div>
                 <p className="text-3xl font-extrabold">{tr(fmt(day.tempMin, "°"))} / {tr(fmt(day.tempMax, "°"))}</p>
-                <p className="font-semibold">{tr(describeCode(day.weatherCode).label)}</p>
+                <p className="font-semibold">{tr(daySky(day.weatherCode, day.rainProbabilityMax, day.precipitationSum).label)}</p>
               </div>
             </div>
             <ul className="mt-3 space-y-1 text-sm">
@@ -78,7 +78,7 @@ export default function DayPage() {
             <DataFreshness provenance={f.provenance} savedAt={api.savedAt} stale={!!api.error} />
           </section>
           <div className="flex flex-col gap-4">
-            <DecisionList items={assessDay(f.hourly, f.daily, date, Math.max(0, ahead))} title={tr("Your plan for the day")} />
+            <DecisionList items={assessDay(f.hourly, f.daily, date, Math.max(0, ahead), ahead === 0 ? Number(nowMU().slice(11, 13)) : 0)} title={tr("Your plan for the day")} />
             <HeatCard hours={f.hourly} date={date} />
             {date === today && <SkyCard f={f} date={date} />}
             <Link href="/event" className="card flex items-center justify-between font-semibold text-teal-ink hover:bg-white/80 dark:text-teal-soft">

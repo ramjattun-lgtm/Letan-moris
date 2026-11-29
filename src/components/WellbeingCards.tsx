@@ -1,12 +1,13 @@
 "use client";
 
+
 import Link from "next/link";
 import { useApi } from "@/lib/client/useApi";
 import { useAppState } from "./AppState";
 import type { Forecast, HourlyPoint } from "@/lib/weather/types";
 import { HEAT_ADVICE, HEAT_BANDS, heatDay, MOSQUITO_RULE, windowText, type HeatLevel, type MosquitoLevel } from "@/lib/weather/intelligence/wellbeing.service";
 import { DARK_SITES, skyTonight } from "@/lib/weather/intelligence/sky.service";
-import { hhmm } from "@/lib/time";
+import { hhmm, nowMU, todayMU } from "@/lib/time";
 import { tr } from "@/lib/i18n";
 
 const HEAT_TONE: Record<HeatLevel, string> = {
@@ -19,7 +20,7 @@ const HEAT_LABEL: Record<HeatLevel, string> = { low: "Low", caution: "Caution", 
 
 /** Heat stress for outdoor work today (or a chosen day). Hidden on cool days. */
 export function HeatCard({ hours, date, always }: { hours: HourlyPoint[]; date: string; always?: boolean }) {
-  const h = heatDay(hours, date);
+  const h = heatDay(hours, date, date === todayMU() ? Number(nowMU().slice(11, 13)) : 0);
   if (!h.peak || (!always && h.peak.level === "low")) return null;
   const lvl = h.peak.level;
   return (

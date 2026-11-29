@@ -9,7 +9,7 @@ import type { Forecast } from "@/lib/weather/types";
 import { climateKeyFor, climateReady, normalFor, region } from "@/lib/weather/intelligence/climate.service";
 import { TREND_TEXT, type Trend } from "@/lib/weather/intelligence/reservoir.service";
 import { addDays, todayMU } from "@/lib/time";
-import { describeCode, fmt } from "@/lib/weather/weather-codes";
+import { daySky, fmt } from "@/lib/weather/weather-codes";
 import { tr } from "@/lib/i18n";
 
 interface EventApi {
@@ -59,7 +59,7 @@ export default function EventPage() {
             {ahead <= 6 && (
               <div className="mt-2 rounded-2xl bg-teal/10 p-3 text-sm">
                 <strong>{tr("Forecast (")}{tr(ahead === 0 ? "today" : `${ahead} day${ahead === 1 ? "" : "s"} away`)}):</strong>{" "}
-                {tr(day ? `${describeCode(day.weatherCode).label}, ${fmt(day.tempMin, "°")}–${fmt(day.tempMax, "°")}C, rain chance up to ${fmt(day.rainProbabilityMax, "%")} (about ${fmt(day.precipitationSum, " mm", 1)}).` : fc.loading ? "loading…" : tr("not available."))}
+                {tr(day ? `${daySky(day.weatherCode, day.rainProbabilityMax, day.precipitationSum).label}, ${fmt(day.tempMin, "°")}–${fmt(day.tempMax, "°")}C, rain chance up to ${fmt(day.rainProbabilityMax, "%")} (about ${fmt(day.precipitationSum, " mm", 1)}).` : fc.loading ? "loading…" : tr("not available."))}
               </div>
             )}
             {n ? (

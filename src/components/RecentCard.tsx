@@ -4,7 +4,7 @@ import type { HourlyPoint } from "@/lib/weather/types";
 import { useApi } from "@/lib/client/useApi";
 import { useAppState } from "./AppState";
 import { WeatherIcon } from "./WeatherIcon";
-import { describeCode, fmt } from "@/lib/weather/weather-codes";
+import { nowSky, fmt } from "@/lib/weather/weather-codes";
 import { ago, formatUtcAsMU, hhmm } from "@/lib/time";
 import type { AccuracySummary } from "@/lib/weather/intelligence/accuracy.service";
 import { useLapli } from "@/lib/client/useLapli";
@@ -63,7 +63,7 @@ function AccuracyBlock({ acc }: { acc: Accuracy }) {
 }
 
 function Row({ h, past }: { h: HourlyPoint; past: boolean }) {
-  const d = describeCode(h.weatherCode);
+  const d = nowSky(h.weatherCode, { pct: h.rainProbability, mm: h.precipitation });
   const hr = Number(h.time.slice(11, 13));
   return (
     <li className={`flex items-center gap-2 rounded-xl px-2 py-1.5 ${past ? "bg-navy/5 dark:bg-white/5" : "bg-teal/10"}`}>

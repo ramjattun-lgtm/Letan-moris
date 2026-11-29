@@ -47,7 +47,7 @@ export function memoryFacts(regionKey: string, island: Island, date: string): Me
     out.push({
       id: `storm-${s.name}-${s.date}`,
       icon: "🌀",
-      text: `Around this date in ${s.date.slice(0, 4)}, cyclone ${s.name} passed about ${s.km} km from ${island === "rodrigues" ? "Rodrigues" : "Mauritius"} (${fmtDate(s.date)}). Source: NOAA IBTrACS.`,
+      text: `Around this date in ${s.date.slice(0, 4)}, ${stormLabel(s.name, s.windKmh)} passed about ${s.km} km from ${island === "rodrigues" ? "Rodrigues" : "Mauritius"} (${fmtDate(s.date)}). Source: NOAA IBTrACS.`,
     });
   }
   if (climateReady()) {
@@ -77,3 +77,16 @@ export function memoryFacts(regionKey: string, island: Island, date: string): Me
 }
 
 export const _test = { daysApart };
+
+/**
+ * "cyclone UNNAMED" read oddly, and weak systems are not cyclones. IBTrACS gives names in capitals,
+ * sometimes two ("CHANTELLE:DANIELLA" when renamed): use the last. Strength from the wind estimate
+ * at the closest point (Mauritius scale: tropical cyclone from 118 km/h).
+ */
+export function stormLabel(name: string, windKmh: number | null | undefined): string {
+  const kind = windKmh == null ? "tropical storm system" : windKmh >= 118 ? "cyclone" : windKmh >= 63 ? "tropical storm" : "tropical depression";
+  const raw = (name.split(":").pop() ?? "").trim();
+  if (!raw || /^(UNNAMED|NOT_NAMED|NAMELESS)$/i.test(raw)) return `an unnamed ${kind}`;
+  const nice = raw.toLowerCase().replace(/(^|[\s-])\p{L}/gu, (m) => m.toUpperCase());
+  return `${kind} ${nice}`;
+}

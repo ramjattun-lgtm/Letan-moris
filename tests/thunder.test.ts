@@ -57,3 +57,31 @@ describe("Now: sky picture follows this hour's rain (screenshot 29 Nov 13:46: su
     expect(nowSky(63, { pct: 0, mm: 0 })).toEqual({ label: "Rain", icon: "rain" });
   });
 });
+
+import { assessDay } from "@/lib/weather/intelligence/decision-engine.service";
+describe("Today's plan never recommends hours that have passed (coherence check 29 Nov)", () => {
+  it("at 14:00 with drizzle all afternoon, no 'best time 07:00–13:00'", () => {
+    const date = "2026-11-30"; // a Monday
+    const hourly = Array.from({ length: 24 }, (_, i) => ({
+      time: `${date}T${String(i).padStart(2, "0")}:00`, rainProbability: i >= 13 ? 100 : 5, precipitation: i >= 13 ? 0.1 : 0,
+      temperature: 27, windGusts: 20, windSpeed: 12, windDirection: 90, humidity: 70, cloudCover: 50, uvIndex: 5, weatherCode: 2,
+    })) as never;
+    const daily = [{ date, tempMin: 22, tempMax: 29, rainProbabilityMax: 100, precipitationSum: 1.1 }] as never;
+    const later = assessDay(hourly, daily, date, 0, 14);
+    const outdoor = later.find((a) => a.id === "outdoor")!;
+    expect(outdoor.summary).toBe("No dry 2-hour window between 14:00 and 18:00. Plan indoor alternatives.");
+    expect(later.find((a) => a.id === "commute")!.summary).not.toContain("Morning");
+    expect(later.find((a) => a.id === "school")!.summary).not.toContain("Morning");
+    const morning = assessDay(hourly, daily, date, 0, 7);
+    expect(morning.find((a) => a.id === "outdoor")!.summary).toMatch(/^Best time: 07:00–13:00/);
+  });
+});
+
+import { stormLabel } from "@/lib/weather/intelligence/memory.service";
+describe("Storm names in Weather memory", () => {
+  it("no 'cyclone UNNAMED'; strength from the wind; renamed storms use the last name", () => {
+    expect(stormLabel("UNNAMED", 46)).toBe("an unnamed tropical depression");
+    expect(stormLabel("CHANTELLE:DANIELLA", 120)).toBe("cyclone Daniella");
+    expect(stormLabel("BEMANY", 115)).toBe("tropical storm Bemany");
+  });
+});

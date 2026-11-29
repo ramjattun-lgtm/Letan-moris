@@ -6,7 +6,8 @@ import { LocationPicker } from "@/components/LocationPicker";
 import { getLocality } from "@/data/localities";
 import { useApi } from "@/lib/client/useApi";
 import type { Forecast } from "@/lib/weather/types";
-import { describeCode, fmt } from "@/lib/weather/weather-codes";
+import { nowSky, fmt } from "@/lib/weather/weather-codes";
+import { hourStart, nowMU } from "@/lib/time";
 import { rainOutlook } from "@/lib/weather/intelligence/rainfall-intelligence.service";
 import { WeatherIcon } from "@/components/WeatherIcon";
 import { AreaAlertsButton } from "@/components/AreaAlertsButton";
@@ -21,7 +22,8 @@ function Row({ id, label, setLabel }: { id: string; label?: string; setLabel: (i
   const api = useApi<Forecast>(`/api/forecast?loc=${id}`);
   const f = api.data;
   const o = f ? rainOutlook(f.hourly) : null;
-  const d = describeCode(f?.current.weatherCode ?? null);
+  const nh = f?.hourly.find((h) => h.time === hourStart(nowMU()));
+  const d = nowSky(f?.current.weatherCode ?? null, nh ? { pct: nh.rainProbability, mm: nh.precipitation } : null, f?.current.precipitation ?? null);
   return (
     <li className="card flex flex-col gap-2 sm:flex-row sm:items-center">
       <div className="flex flex-1 items-center gap-3">

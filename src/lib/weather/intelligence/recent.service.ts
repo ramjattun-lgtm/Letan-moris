@@ -1,3 +1,4 @@
+import { classifyHour } from "./next-hours";
 import type { HourlyPoint, Maybe } from "../types";
 import { addHours, hhmm, hourStart, nowMU } from "@/lib/time";
 
@@ -49,11 +50,14 @@ export function recentInsights(last: Window3h, next: Window3h, sunset: Maybe<str
 
   // Rain: before vs after
   const wasWet = (last.rainMm ?? 0) >= 0.5;
-  const firstWet = next.hours.find((h) => (h.rainProbability ?? 0) >= 50 || (h.precipitation ?? 0) >= 0.5);
+  // Same hour rule as the 6-hour strip: "likely" = 60%+ and 0.5 mm+; drizzle = 60%+ with less.
+  const firstWet = next.hours.find((h) => classifyHour(h) === "likely");
+  const firstDrizzle = next.hours.find((h) => (h.rainProbability ?? 0) >= 60);
   const willBeWet = !!firstWet;
   if (wasWet && willBeWet) out.push(`Rain continues: about ${last.rainMm} mm in the last 3 hours, and up to ${next.maxRainProb ?? "—"}% chance in the next 3.`);
   else if (wasWet && !willBeWet) out.push(`Drying up: about ${last.rainMm} mm fell in the last 3 hours, but the next 3 look mostly dry (up to ${next.maxRainProb ?? "—"}%). Roads may still be wet.`);
-  else if (!wasWet && willBeWet && firstWet) out.push(`Rain on the way: dry so far, showers likely from about ${hhmm(firstWet.time)} (up to ${next.maxRainProb ?? "—"}%).`);
+  else if (!wasWet && willBeWet && firstWet) out.push(`Rain on the way: dry so far, rain likely from about ${hhmm(firstWet.time)} (up to ${next.maxRainProb ?? "—"}%).`);
+  else if (!wasWet && firstDrizzle) out.push(`Drizzle or light rain likely from about ${hhmm(firstDrizzle.time)} (up to ${next.maxRainProb ?? "—"}%), only small amounts.`);
   else if ((next.maxRainProb ?? 0) >= 30) out.push(`Mostly dry, but a passing shower is possible (up to ${next.maxRainProb}%).`);
   else out.push("Dry before and dry ahead — no rain expected in the next 3 hours.");
 

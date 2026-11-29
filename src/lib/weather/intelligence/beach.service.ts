@@ -165,13 +165,16 @@ export function beachReason(hours: BeachHour[]): string {
   const offshore = sides.filter((s) => s === "offshore").length;
   const w = avg(mid.map((h) => h.wind));
   const r = max(mid.map((h) => h.rainProb));
+  // Same rain words as the rest of the app (6-hour strip rules).
+  const likely = mid.some((h) => (h.rainProb ?? 0) >= 60 && (h.rainMm ?? 0) >= 0.5);
+  const drizzle = !likely && (r ?? 0) >= 60;
   const parts: string[] = [];
   if (w !== null) {
     if (offshore > mid.length / 2) parts.push(`sheltered from the wind (blowing off the land, about ${Math.round(w)} km/h)`);
     else if (onshore > mid.length / 2) parts.push(w >= 20 ? `onshore wind about ${Math.round(w)} km/h — choppier water, cooler breeze` : `light onshore breeze (about ${Math.round(w)} km/h)`);
     else parts.push(`cross-shore wind about ${Math.round(w)} km/h`);
   }
-  if (r !== null) parts.push(r >= 50 ? `showers likely (up to ${r}%)` : r >= 25 ? `a passing shower possible (${r}%)` : "mostly dry");
+  if (r !== null) parts.push(likely ? `rain likely (up to ${r}%)` : drizzle ? `drizzle or light rain likely (up to ${r}%)` : r >= 30 ? `a passing shower possible (${r}%)` : "mostly dry");
   const uv = max(mid.map((h) => h.uv));
   if (uv !== null && uv >= 8) parts.push(`very high UV (${Math.round(uv)})`);
   return parts.join(" · ");

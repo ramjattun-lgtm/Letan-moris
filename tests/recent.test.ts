@@ -17,7 +17,7 @@ describe("last 3 hours · next 3 hours", () => {
   it("rain on the way", () => {
     const f = normaliseForecast("x", fakeOpenMeteo(D, { 15: [80, 3] }));
     const { last, next } = splitRecent(f.hourly, NOW);
-    expect(recentInsights(last, next, null, NOW)[0]).toBe("Rain on the way: dry so far, showers likely from about 15:00 (up to 80%).");
+    expect(recentInsights(last, next, null, NOW)[0]).toBe("Rain on the way: dry so far, rain likely from about 15:00 (up to 80%).");
   });
   it("drying up after rain", () => {
     const f = normaliseForecast("x", fakeOpenMeteo(D, { 11: [90, 4], 12: [80, 2] }));

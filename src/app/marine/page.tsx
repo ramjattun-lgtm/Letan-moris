@@ -7,7 +7,7 @@ import { BEACH_IDS, getLocality } from "@/data/localities";
 import { useApi } from "@/lib/client/useApi";
 import type { Forecast, MarineForecast } from "@/lib/weather/types";
 import { DataFreshness, ErrorBanner, Skeleton } from "@/components/Status";
-import { compass, describeCode, fmt } from "@/lib/weather/weather-codes";
+import { compass, daySky, nowSky, fmt } from "@/lib/weather/weather-codes";
 import { addDays, dayLabel, hhmm, hourStart, nowMU, shortDay } from "@/lib/time";
 import { WeatherIcon } from "@/components/WeatherIcon";
 import { tr } from "@/lib/i18n";
@@ -183,7 +183,7 @@ export default function BeachSeaPage() {
                   {hours.map((h) => (
                     <tr key={h.time} className="border-t border-navy/5 dark:border-white/5">
                       <td className="py-1.5 font-semibold">{tr(hhmm(h.time))}</td>
-                      <td><WeatherIcon kind={describeCode(h.weatherCode).icon} size={26} /><span className="sr-only">{tr(describeCode(h.weatherCode).label)}</span></td>
+                      <td><WeatherIcon kind={nowSky(h.weatherCode, { pct: h.rainProb, mm: h.rainMm }).icon} size={26} /><span className="sr-only">{tr(nowSky(h.weatherCode, { pct: h.rainProb, mm: h.rainMm }).label)}</span></td>
                       <td>{tr(h.score === null ? "—" : h.score.toFixed(1))}</td>
                       <td>{tr(fmt(h.temp, "°"))}</td>
                       <td>{tr(fmt(h.rainProb, "%"))}</td>
@@ -212,7 +212,7 @@ export default function BeachSeaPage() {
                 return (
                   <li key={d.date}>
                     <button type="button" onClick={() => setDay(i)} className="flex w-full items-center gap-3 rounded-2xl bg-mist p-2.5 text-left dark:bg-white/5">
-                      <WeatherIcon kind={describeCode(d.weatherCode).icon} size={36} />
+                      <WeatherIcon kind={daySky(d.weatherCode, d.rainProbabilityMax, d.precipitationSum).icon} size={36} />
                       <span className="flex-1">
                         <span className="block font-semibold">{tr(dayLabel(d.date))}</span>
                         <span className="block text-xs text-muted dark:text-slate-400">

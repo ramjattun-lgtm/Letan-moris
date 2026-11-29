@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { Forecast } from "@/lib/weather/types";
-import { compass, describeCode, fmt, nowSky, uvLabel } from "@/lib/weather/weather-codes";
+import { compass, daySky, fmt, nowSky, uvLabel } from "@/lib/weather/weather-codes";
 import { hhmm, hourStart, nowMU, shortDay } from "@/lib/time";
 import { rainOutlook } from "@/lib/weather/intelligence/rainfall-intelligence.service";
 import type { Assessment, Verdict } from "@/lib/weather/intelligence/decision-engine.service";
@@ -106,7 +106,7 @@ export function HourlyStrip({ f, hours = 24 }: { f: Forecast; hours?: number }) 
       </h2>
       <ol className="scroll-x mt-3">
         {list.map((h, i) => {
-          const d = describeCode(h.weatherCode);
+          const d = nowSky(h.weatherCode, { pct: h.rainProbability, mm: h.precipitation });
           const hr = Number(h.time.slice(11, 13));
           return (
             <li key={h.time} className="relative flex min-w-16 flex-col items-center gap-1 rounded-2xl bg-mist px-2 py-2 text-center dark:bg-white/5">
@@ -115,7 +115,7 @@ export function HourlyStrip({ f, hours = 24 }: { f: Forecast; hours?: number }) 
               <span className="sr-only">{tr(d.label)}</span>
               <span className="font-bold">{tr(fmt(h.temperature, "°"))}</span>
               <span className="text-xs font-semibold text-rain dark:text-rain-soft">{tr(fmt(h.rainProbability, "%"))}</span>
-              <span className="text-[10px] text-muted dark:text-slate-400">{tr(h.precipitation === null ? "—" : h.precipitation >= 0.1 ? `${h.precipitation} mm` : "dry")}</span>
+              <span className="text-[10px] text-muted dark:text-slate-400">{tr(h.precipitation === null ? "—" : h.precipitation >= 0.1 ? `${h.precipitation} mm` : (h.rainProbability ?? 0) >= 30 ? "drops" : "dry")}</span>
             </li>
           );
         })}
@@ -135,7 +135,7 @@ export function DailyList({ f }: { f: Forecast }) {
       </h2>
       <ul className="mt-2 divide-y divide-navy/5 dark:divide-white/5">
         {f.daily.map((d) => {
-          const desc = describeCode(d.weatherCode);
+          const desc = daySky(d.weatherCode, d.rainProbabilityMax, d.precipitationSum);
           const left = d.tempMin === null ? 0 : ((d.tempMin - lo) / Math.max(1, hi - lo)) * 100;
           const right = d.tempMax === null ? 100 : ((d.tempMax - lo) / Math.max(1, hi - lo)) * 100;
           return (

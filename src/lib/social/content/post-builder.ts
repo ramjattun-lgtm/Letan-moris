@@ -118,6 +118,13 @@ export function summariseRegion(
     });
     icon = [...counts.entries()].sort((a, b) => b[1] - a[1])[0][0];
   }
+  // The picture must match the words: "rain likely" shows rain; "showers possible" shows showers.
+  const bump = (k: IconKind) => {
+    if (ICON_RANK.indexOf(k) > ICON_RANK.indexOf(icon)) icon = k;
+  };
+  if (windows.length) bump("rain");
+  else if (possibleWindows.length || (maxRainProb ?? 0) >= 30) bump("showers");
+  else if (icon === "drizzle" || icon === "showers" || icon === "rain") icon = "partly"; // "mostly dry" text
   const base = windows.length ? confidenceForRain(maxRainProb) : confidenceForDry(maxRainProb);
   return {
     key: r.key,

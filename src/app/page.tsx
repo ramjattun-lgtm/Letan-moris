@@ -8,7 +8,7 @@ import { DataFreshness, ErrorBanner, Skeleton } from "@/components/Status";
 import { useApi } from "@/lib/client/useApi";
 import type { Forecast } from "@/lib/weather/types";
 import { assessDay } from "@/lib/weather/intelligence/decision-engine.service";
-import { todayMU } from "@/lib/time";
+import { addDays, nowMU, todayMU } from "@/lib/time";
 import { OfficialBanner } from "@/components/OfficialBanner";
 import { InterestsPicker } from "@/components/Interests";
 import { TrustBadges } from "@/components/TrustBadges";
@@ -63,10 +63,18 @@ export default function Home() {
             <RecentCard />
             <HeavyRainCard />
             {editing && <InterestsPicker onDone={() => setEditing(false)} />}
-            <DecisionList
-              items={assessDay(f.hourly, f.daily, todayMU(), 0).filter((a) => a.id === "general" || interests.includes(a.id))}
-              title={t("today.forYou")}
-            />
+            {/* After 17:00 there is little daytime left: show tomorrow's plan instead. Never recommend hours that have passed. */}
+            {Number(nowMU().slice(11, 13)) >= 17 ? (
+              <DecisionList
+                items={assessDay(f.hourly, f.daily, addDays(todayMU(), 1), 1).filter((a) => a.id === "general" || interests.includes(a.id))}
+                title={tr("Tomorrow, for you")}
+              />
+            ) : (
+              <DecisionList
+                items={assessDay(f.hourly, f.daily, todayMU(), 0, Number(nowMU().slice(11, 13))).filter((a) => a.id === "general" || interests.includes(a.id))}
+                title={t("today.forYou")}
+              />
+            )}
             <button type="button" onClick={() => setEditing(true)} className="-mt-2 self-start text-sm font-semibold text-teal-ink underline dark:text-teal-soft">
               {tr("Change what I see")}
             </button>

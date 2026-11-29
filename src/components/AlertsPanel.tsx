@@ -106,7 +106,7 @@ export function AlertsPanel({ f }: { f: Forecast }) {
     alerts.push({ id: "wind", severity: gust >= 90 ? "red" : "amber", icon: "💨", title: `Strong gusts up to about ${Math.round(gust)} km/h today`, text: "Secure loose objects, take care on exposed roads and at sea.", href: "/day" });
 
   // Heat stress.
-  const heat = heatDay(f.hourly, today);
+  const heat = heatDay(f.hourly, today, Number(nowMU().slice(11, 13)));
   if (heat.peak && (heat.peak.level === "high" || heat.peak.level === "danger")) {
     const w = heat.windows.find((x) => x.level === heat.peak!.level) ?? heat.windows[0];
     alerts.push({ id: "heat", severity: heat.peak.level === "danger" ? "red" : "amber", icon: "🥵", title: `Heat stress ${heat.peak.level === "danger" ? "danger" : "high"} · feels like ${heat.peak.feels}°C`, text: `${w ? `Take care ${windowText(w)}. ` : ""}Drink water often and rest in the shade.` });

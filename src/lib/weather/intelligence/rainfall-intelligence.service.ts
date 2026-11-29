@@ -31,6 +31,8 @@ export interface RainPeriod {
   hours: number;
   totalMm: number;
   maxProbability: Maybe<number>;
+  /** Wettest single hour in the period (mm). */
+  peakMm?: number;
   peakIntensity: Intensity;
   confidence: Confidence;
 }
@@ -39,10 +41,17 @@ const nextHour = (t: LocalTime) => addHours(hourStart(t), 1);
 
 const RANK: Intensity[] = ["none", "light", "moderate", "heavy"];
 
-/** "Likely" needs a solid signal: at least 60% chance and 1 mm in the period. */
+/**
+ * "Likely" needs a solid signal: at least 60% chance AND either 1 mm in the period or one hour of
+ * 0.5 mm or more (the same hour rule as the 6-hour strip, so the two never disagree).
+ */
 export const LIKELY_PROB = 60;
 export const LIKELY_MM = 1;
-export const solidRain = (p: Pick<RainPeriod, "maxProbability" | "totalMm">) => (p.maxProbability ?? 0) >= LIKELY_PROB && p.totalMm >= LIKELY_MM;
+export const LIKELY_HOUR_MM = 0.5;
+export const solidRain = (p: Pick<RainPeriod, "maxProbability" | "totalMm"> & { peakMm?: number }) =>
+  (p.maxProbability ?? 0) >= LIKELY_PROB && (p.totalMm >= LIKELY_MM || (p.peakMm ?? 0) >= LIKELY_HOUR_MM);
+/** High chance but small amounts: drizzle or light on-and-off rain, not "showers possible". */
+export const drizzleRain = (p: Pick<RainPeriod, "maxProbability" | "totalMm"> & { peakMm?: number }) => !solidRain(p) && (p.maxProbability ?? 0) >= LIKELY_PROB;
 
 /** Group consecutive wet hours into rain periods. */
 export function findRainPeriods(hourly: HourlyPoint[]): RainPeriod[] {
@@ -53,12 +62,13 @@ export function findRainPeriods(hourly: HourlyPoint[]): RainPeriod[] {
     if (wet) {
       const inten = intensityOf(h.precipitation) ?? "none";
       if (!cur) {
-        cur = { start: h.time, end: nextHour(h.time), hours: 0, totalMm: 0, maxProbability: null, peakIntensity: "none", confidence: "low" };
+        cur = { start: h.time, end: nextHour(h.time), hours: 0, totalMm: 0, maxProbability: null, peakMm: 0, peakIntensity: "none", confidence: "low" };
         out.push(cur);
       }
       cur.end = nextHour(h.time);
       cur.hours += 1;
       cur.totalMm = Math.round((cur.totalMm + (h.precipitation ?? 0)) * 10) / 10;
+      cur.peakMm = Math.max(cur.peakMm ?? 0, h.precipitation ?? 0);
       if (h.rainProbability !== null) cur.maxProbability = Math.max(cur.maxProbability ?? 0, h.rainProbability);
       if (RANK.indexOf(inten) > RANK.indexOf(cur.peakIntensity)) cur.peakIntensity = inten;
       cur.confidence = confidenceForRain(cur.maxProbability);
@@ -140,7 +150,7 @@ export function rainOutlook(hourly: HourlyPoint[], now: LocalTime = nowMU()): Ra
   const intensity = first.peakIntensity === "none" ? "" : ` (${first.peakIntensity})`;
   // Calibrated wording: forecasts here over-call light rain (see the accuracy check), so short or
   // light rain periods are "possible", and only solid ones are "likely".
-  const word = solidRain(first) ? "Rain likely" : "Showers possible";
+  const word = solidRain(first) ? "Rain likely" : drizzleRain(first) ? "Drizzle or light rain likely" : "Showers possible";
   const headline = startsNow
     ? `${word} now, easing around ${hhmm(first.end)}`
     : `${word} from about ${hhmm(first.start)} until about ${hhmm(first.end)}`;

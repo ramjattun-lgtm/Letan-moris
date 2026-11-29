@@ -93,4 +93,8 @@ export const MFE: Record<string, string> = {
   "Cloudy, showers possible": "Nwazir, kapav ena lavers",
   "Fog / low cloud, showers possible": "Labrim / nwaz ba, kapav ena lavers",
   "Mixed conditions, showers possible": "Letan melanze, kapav ena lavers",
+  "Drizzle or light rain likely": "Labrinn ouswa ti lapli probab",
+  "Mostly dry, a shower possible": "Plito sek, kapav ena enn ti lavers",
+  "Tomorrow, for you": "Demin, pou ou",
+  "Rain is likely now and at times later today.": "Lapli probab aster ek de temps an temps pli tar zordi.",
 };

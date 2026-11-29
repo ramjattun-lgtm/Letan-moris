@@ -48,3 +48,9 @@ Sent for moderate or high heavy-rain risk (once per area, day and level) and for
 ## Accuracy check (`scripts/build-accuracy.mjs`)
 Last 30 days, forecast issued the day before. Areas: rain day ≥ 1 mm vs model estimate.
 Airports: forecast rain day ≥ 0.5 mm vs rain in ≥ 2 METAR reports; days need ≥ 12 reports.
+
+## Coherence rules (29 Nov 2026)
+- One rain vocabulary everywhere: hour "rain likely" = 60%+ and 0.5 mm+; "drizzle or light rain likely" = 60%+ with less; "showers possible" = 30%+ or 0.2 mm+. A rain period is "likely" when 60%+ and (1 mm+ in the period, or one hour of 0.5 mm+), so the 6-hour strip and the Rain outlook never disagree.
+- Pictures follow the words: hour icons (Now, 24-hour strip, recent hours, beach hours) use `nowSky`; day icons use `daySky` (dry under 0.5 mm; rain 2 mm+ with 60%+; showers between); Facebook card icons are raised to rain/showers when the text says so.
+- Amounts under 0.1 mm with a 30%+ chance show "drops", never "dry".
+- Today's plan, the Perfect Day finder, the Day page (today) and heat stress ignore hours that have passed. From 17:00 the Today page shows tomorrow's plan.

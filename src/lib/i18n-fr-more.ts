@@ -134,4 +134,11 @@ export const FR_MORE: Record<string, string> = {
   "Cloudy, showers possible": "Nuageux, averses possibles",
   "Fog / low cloud, showers possible": "Brouillard / nuages bas, averses possibles",
   "Mixed conditions, showers possible": "Conditions variables, averses possibles",
+  "Drizzle or light rain likely": "Bruine ou petite pluie probable",
+  "Mostly dry, a shower possible": "Plutôt sec, une averse possible",
+  "Mostly dry": "Plutôt sec",
+  "Rain likely": "Pluie probable",
+  "Showers possible": "Averses possibles",
+  "Tomorrow, for you": "Demain, pour vous",
+  "Rain is likely now and at times later today.": "Pluie probable maintenant et par moments plus tard aujourd'hui.",
 };

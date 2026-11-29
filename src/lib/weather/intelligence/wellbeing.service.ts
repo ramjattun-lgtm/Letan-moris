@@ -30,8 +30,9 @@ export interface HeatDay {
 }
 
 /** Heat stress during working hours (06:00–19:00) for one day. */
-export function heatDay(hours: HourlyPoint[], date: string): HeatDay {
-  const day = hours.filter((h) => h.time.startsWith(date) && hourOf(h.time) >= 6 && hourOf(h.time) <= 19 && h.feelsLike !== null);
+/** fromHour: for today, ignore hours that have already passed. */
+export function heatDay(hours: HourlyPoint[], date: string, fromHour = 0): HeatDay {
+  const day = hours.filter((h) => h.time.startsWith(date) && hourOf(h.time) >= Math.max(6, fromHour) && hourOf(h.time) <= 19 && h.feelsLike !== null);
   if (!day.length) return { peak: null, windows: [], uvMax: null };
   let peak = day[0];
   for (const h of day) if ((h.feelsLike as number) > (peak.feelsLike as number)) peak = h;

@@ -79,8 +79,8 @@ export const PATTERNS: Pattern[] = [
 
   // ——— Rain outlook ———
   { re: r(`Highest chance of rain in any hour: (\\S+)%\\.`), fr: "Risque de pluie le plus élevé sur une heure : $1 %." },
-  { re: r(`(Rain likely|Showers possible) now, easing around ${T}`), fr: "$1 maintenant, en baisse vers $2", mfe: "$1 aster, pou diminie vers $2" },
-  { re: r(`(Rain likely|Showers possible) from about ${T} until about ${T}`), fr: "$1 de $2 à $3 environ", mfe: "$1 depi vers $2 ziska vers $3" },
+  { re: r(`(Rain likely|Drizzle or light rain likely|Showers possible) now, easing around ${T}`), fr: "$1 maintenant, en baisse vers $2", mfe: "$1 aster, pou diminie vers $2" },
+  { re: r(`(Rain likely|Drizzle or light rain likely|Showers possible) from about ${T} until about ${T}`), fr: "$1 de $2 à $3 environ", mfe: "$1 depi vers $2 ziska vers $3" },
   { re: r(`Up to (\\S+)% chance(?: \\((light|moderate|heavy)\\))?(?:, about ${N} mm in total)?\\.`), fr: "Jusqu'à $1 % de risque[[ (intensité : $2)]][[, environ $3 mm au total]]." },
   { re: r(`(\\d+) more rain periods? later in the next 24 hours\\.`), fr: "$1 autre(s) période(s) de pluie plus tard dans les 24 prochaines heures." },
 
@@ -138,10 +138,15 @@ export const PATTERNS: Pattern[] = [
   { re: r(`Mosquito weather · favourable`), fr: "Météo des moustiques · favorable", mfe: "Letan moustik · favorab" },
   { re: r(`Recent rain and warm days favour mosquito breeding: empty or cover anything holding water, and use repellent at dawn and dusk\\.`), fr: "La pluie récente et la chaleur favorisent les moustiques : videz ou couvrez tout ce qui retient l'eau et mettez du répulsif à l'aube et au crépuscule.", mfe: "Lapli ek lasaler fer moustik reprodir: vid ouswa kouver tou seki gard delo, ek met repulsif granmatin ek tanto." },
 
+  { re: r(`No dry spell of 2 hours or more between ${T} and 18:00\\.`), fr: "Pas de période sèche de 2 heures ou plus entre $1 et 18h00.", mfe: "Pena okenn moman sek 2 erdtan ouswa plis ant $1 ek 18:00." },
+  { re: r(`No dry 2-hour window between ${T} and 18:00\\. Plan indoor alternatives\\.`), fr: "Pas de créneau sec de 2 heures entre $1 et 18h00. Prévoyez des alternatives à l'intérieur.", mfe: "Pena okenn moman sek 2 erdtan ant $1 ek 18:00. Prevwar zafer pou fer andan." },
+  { re: r(`Rain is likely from about ${T}\\. Do outdoor tasks before then\\.`), fr: "Pluie probable vers $1. Faites vos tâches dehors avant.", mfe: "Lapli probab vers $1. Fer bann travay deor avan sa." },
   // ——— Last 3 h / next 3 h ———
   { re: r(`Rain continues: about ${N} mm in the last 3 hours, and up to (\\S+)% chance in the next 3\\.`), fr: "La pluie continue : environ $1 mm ces 3 dernières heures, et jusqu'à $2 % de risque dans les 3 prochaines.", mfe: "Lapli pe kontinie: apepre $1 mm dan 3 dernie erdtan, ek ziska $2% risk dan 3 prosin." },
   { re: r(`Drying up: about ${N} mm fell in the last 3 hours, but the next 3 look mostly dry \\(up to (\\S+)%\\)\\.`), fr: "Ça se calme : environ $1 mm sont tombés ces 3 dernières heures, mais les 3 prochaines s'annoncent plutôt sèches (jusqu'à $2 %)." },
   { re: r(`Roads may still be wet\\.`), fr: "Les routes peuvent encore être mouillées." },
+  { re: r(`Rain on the way: dry so far, rain likely from about ${T} \\(up to (\\S+)%\\)\\.`), fr: "La pluie arrive : sec jusqu'ici, pluie probable vers $1 (jusqu'à $2 %).", mfe: "Lapli pe vini: sek ziska aster, lapli probab vers $1 (ziska $2%)." },
+  { re: r(`Drizzle or light rain likely from about ${T} \\(up to (\\S+)%\\), only small amounts\\.`), fr: "Bruine ou petite pluie probable vers $1 (jusqu'à $2 %), en faibles quantités.", mfe: "Labrinn ouswa ti lapli probab vers $1 (ziska $2%), ti kantite." },
   { re: r(`Rain on the way: dry so far, showers likely from about ${T} \\(up to (\\S+)%\\)\\.`), fr: "La pluie arrive : sec jusqu'ici, averses probables vers $1 (jusqu'à $2 %).", mfe: "Lapli pe vini: sek ziska aster, kapav ena lavers vers $1 (ziska $2%)." },
   { re: r(`Mostly dry, but a passing shower is possible \\(up to ${N}%\\)\\.`), fr: "Plutôt sec, mais une averse passagère est possible (jusqu'à $1 %).", mfe: "Lamajorite sek, me kapav ena enn ti lavers (ziska $1%)." },
   { re: r(`Warming up: from ${N}°C three hours ago to about ${N}°C by ${T}\\.`), fr: "Ça se réchauffe : de $1 °C il y a trois heures à environ $2 °C vers $3." },
@@ -161,6 +166,8 @@ export const PATTERNS: Pattern[] = [
   { re: r(`light onshore breeze \\(about ${N} km/h\\)`), fr: "légère brise de mer (environ $1 km/h)" },
   { re: r(`cross-shore wind about ${N} km/h`), fr: "vent latéral d'environ $1 km/h" },
   { re: r(`showers likely \\(up to ${N}%\\)`), fr: "averses probables (jusqu'à $1 %)" },
+  { re: r(`rain likely \\(up to ${N}%\\)`), fr: "pluie probable (jusqu'à $1 %)", mfe: "lapli probab (ziska $1%)" },
+  { re: r(`drizzle or light rain likely \\(up to ${N}%\\)`), fr: "bruine ou petite pluie probable (jusqu'à $1 %)", mfe: "labrinn ouswa ti lapli probab (ziska $1%)" },
   { re: r(`a passing shower possible \\(${N}%\\)`), fr: "une averse passagère possible ($1 %)" },
   { re: r(`mostly dry`), fr: "plutôt sec" },
   { re: r(`very high UV \\(${N}\\)`), fr: "UV très élevé ($1)" },
@@ -180,6 +187,11 @@ export const PATTERNS: Pattern[] = [
   { re: r(`Strongest gust forecast here: about ${N} km/h, (.+)\\.`), fr: "Rafale la plus forte prévue ici : environ $1 km/h, $2.", mfe: "Pli gro rafal prevwar isi: apepre $1 km/h, $2." },
   { re: r(`Rain expected here: about ${N} mm\\.`), fr: "Pluie attendue ici : environ $1 mm.", mfe: "Lapli atann isi: apepre $1 mm." },
   { re: r(`Around this date in (\\d{4}), cyclone (.+) passed about ${N} km from (Mauritius|Rodrigues) \\((.+)\\)\\.`), fr: "Vers cette date en $1, le cyclone $2 est passé à environ $3 km de $4 ($5)." },
+  { re: r(`Around this date in (\\d{4}), tropical storm (.+) passed about ${N} km from (Mauritius|Rodrigues) \\((.+)\\)\\.`), fr: "Vers cette date en $1, la tempête tropicale $2 est passée à environ $3 km de $4 ($5)." },
+  { re: r(`Around this date in (\\d{4}), tropical depression (.+) passed about ${N} km from (Mauritius|Rodrigues) \\((.+)\\)\\.`), fr: "Vers cette date en $1, la dépression tropicale $2 est passée à environ $3 km de $4 ($5)." },
+  { re: r(`Around this date in (\\d{4}), an unnamed (cyclone|tropical storm|tropical depression) passed about ${N} km from (Mauritius|Rodrigues) \\((.+)\\)\\.`), fr: "Vers cette date en $1, un système tropical sans nom ($2) est passé à environ $3 km de $4 ($5)." },
+  { re: r(`Windy on the water \\(up to about ${N} km/h, gusts ${N} km/h\\)\\. Check waves on the Sea page\\.`), fr: "Venteux sur l'eau (jusqu'à environ $1 km/h, rafales $2 km/h). Vérifiez les vagues sur la page Mer." },
+  { re: r(`Light wind \\(up to about ${N} km/h\\), but showers are possible through the day: no 3-hour drier window\\. Check waves on the Sea page\\.`), fr: "Vent faible (jusqu'à environ $1 km/h), mais des averses sont possibles toute la journée : pas de créneau sec de 3 heures. Vérifiez les vagues sur la page Mer." },
   { re: r(`Source: NOAA IBTrACS\\.`), fr: "Source : NOAA IBTrACS." },
   { re: r(`On a normal (\\d+) (\\S+) in (.+?): (\\S+)° \\/ (\\S+)°, with rain on about (\\d+)% of days \\(normal temperature and rain level, (.+)\\)\\.`), fr: "Un $1 $2 normal en $3 : $4° / $5°, avec de la pluie environ $6 % des jours (température et niveau de pluie normaux, $7)." },
   { re: r(`(.+?)'s (hottest day|coolest night|wettest day|strongest gust) \\((.+)\\) in (.+) happened this month, on (.+)\\.`), fr: "Record ($2, $3) pour $1 sur $4 : ce mois-ci, le $5." },
