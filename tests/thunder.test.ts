@@ -45,3 +45,15 @@ describe("Thunder and lightning", () => {
     expect(Object.values(hazardAlerts([r("a", "p1", "curepipe", 70), r("b", "p2", "vacoas-phoenix", 75)], now)).flat()).toHaveLength(0); // over an hour old
   });
 });
+
+import { nowSky } from "@/lib/weather/weather-codes";
+describe("Now: sky picture follows this hour's rain (screenshot 29 Nov 13:46: sun + cloud with 100% rain)", () => {
+  it("rain in this hour wins over a dry-looking model sky", () => {
+    expect(nowSky(2, { pct: 100, mm: 0.1 })).toEqual({ label: "Drizzle or light rain likely this hour", icon: "drizzle" });
+    expect(nowSky(2, { pct: 80, mm: 1.2 })).toEqual({ label: "Rain likely this hour", icon: "rain" });
+    expect(nowSky(2, { pct: 40, mm: 0 })).toEqual({ label: "Partly cloudy, showers possible", icon: "showers" });
+    expect(nowSky(2, { pct: 10, mm: 0 })).toEqual({ label: "Partly cloudy", icon: "partly" });
+    expect(nowSky(1, { pct: 0, mm: 0 }, 0.6)).toEqual({ label: "Light rain", icon: "rain" });
+    expect(nowSky(63, { pct: 0, mm: 0 })).toEqual({ label: "Rain", icon: "rain" });
+  });
+});

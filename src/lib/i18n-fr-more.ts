@@ -125,4 +125,13 @@ export const FR_MORE: Record<string, string> = {
   "⚡ Thunder": "⚡ Orage",
   "Thunder heard": "Tonnerre entendu",
   "⚡ + time: thunderstorms in the forecast within the next 6 hours, from that time (orange = 2 hours or more). Red ⚡ markers: thunder heard by people in the last hour. Live lightning detection is not available for Mauritius or Rodrigues: EUMETSAT's satellite lightning sensor stops just west of Mauritius, and there is no public lightning network here. If you hear thunder, go indoors and wait 30 minutes after the last rumble. Not an official warning.": "⚡ + heure : orages prévus dans les 6 prochaines heures, à partir de cette heure (orange = 2 heures ou plus). Marqueurs ⚡ rouges : tonnerre entendu par des personnes dans la dernière heure. La détection de la foudre en direct n'est pas disponible pour Maurice ni Rodrigues : le capteur de foudre satellite d'EUMETSAT s'arrête juste à l'ouest de Maurice, et il n'existe pas de réseau public de détection ici. Si vous entendez le tonnerre, rentrez et attendez 30 minutes après le dernier grondement. Pas un avis officiel.",
+  "Rain likely this hour": "Pluie probable cette heure-ci",
+  "Drizzle or light rain likely this hour": "Bruine ou petite pluie probable cette heure-ci",
+  "drops": "gouttes",
+  "Clear sky, showers possible": "Ciel dégagé, averses possibles",
+  "Mainly clear, showers possible": "Plutôt dégagé, averses possibles",
+  "Partly cloudy, showers possible": "Partiellement nuageux, averses possibles",
+  "Cloudy, showers possible": "Nuageux, averses possibles",
+  "Fog / low cloud, showers possible": "Brouillard / nuages bas, averses possibles",
+  "Mixed conditions, showers possible": "Conditions variables, averses possibles",
 };

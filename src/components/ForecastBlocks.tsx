@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { Forecast } from "@/lib/weather/types";
-import { compass, describeCode, fmt, uvLabel } from "@/lib/weather/weather-codes";
+import { compass, describeCode, fmt, nowSky, uvLabel } from "@/lib/weather/weather-codes";
 import { hhmm, hourStart, nowMU, shortDay } from "@/lib/time";
 import { rainOutlook } from "@/lib/weather/intelligence/rainfall-intelligence.service";
 import type { Assessment, Verdict } from "@/lib/weather/intelligence/decision-engine.service";
@@ -22,9 +22,9 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
 
 export function CurrentCard({ f }: { f: Forecast }) {
   const c = f.current;
-  const d = describeCode(c.weatherCode);
   const today = f.daily[0];
   const nowHour = f.hourly.find((h) => h.time === hourStart(nowMU()));
+  const d = nowSky(c.weatherCode, nowHour ? { pct: nowHour.rainProbability, mm: nowHour.precipitation } : null, c.precipitation);
   return (
     <section className="card relative overflow-hidden" aria-labelledby="now-title">
       <div className="flex items-start justify-between gap-4">
@@ -46,7 +46,7 @@ export function CurrentCard({ f }: { f: Forecast }) {
         <WeatherIcon kind={d.icon} night={c.isDay === false} size={96} animated />
       </div>
       <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <Stat label={tr("Rain chance")} value={fmt(nowHour?.rainProbability ?? null, "%")} sub={tr("this hour")} />
+        <Stat label={tr("Rain chance")} value={fmt(nowHour?.rainProbability ?? null, "%")} sub={nowHour?.precipitation != null && (nowHour.rainProbability ?? 0) >= 30 ? `${tr("this hour")} · ${nowHour.precipitation < 0.1 ? tr("drops") : `${nowHour.precipitation} mm`}` : tr("this hour")} />
         <Stat label={tr("Wind")} value={fmt(c.windSpeed, " km/h")} sub={`from ${compass(c.windDirection)}`} />
         <Stat label={tr("Gusts")} value={fmt(c.windGusts, " km/h")} />
         <Stat label={tr("Humidity")} value={fmt(c.humidity, "%")} />

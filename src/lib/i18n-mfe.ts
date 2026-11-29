@@ -84,4 +84,13 @@ export const MFE: Record<string, string> = {
   "No radar here · reports and forecast": "Pena radar isi · sinialman ek previzion",
   "⚡ Thunder": "⚡ Loraz",
   "Thunder heard": "Loraz finn tande",
+  "Rain likely this hour": "Lapli probab sa ler-la",
+  "Drizzle or light rain likely this hour": "Labrinn ouswa ti lapli probab sa ler-la",
+  "drops": "gout",
+  "Clear sky, showers possible": "Lesiel kler, kapav ena lavers",
+  "Mainly clear, showers possible": "Plito kler, kapav ena lavers",
+  "Partly cloudy, showers possible": "Enn ti pe nwazir, kapav ena lavers",
+  "Cloudy, showers possible": "Nwazir, kapav ena lavers",
+  "Fog / low cloud, showers possible": "Labrim / nwaz ba, kapav ena lavers",
+  "Mixed conditions, showers possible": "Letan melanze, kapav ena lavers",
 };
