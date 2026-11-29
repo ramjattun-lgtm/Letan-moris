@@ -105,4 +105,13 @@ export const FR_MORE: Record<string, string> = {
   "Good when dry, gusts under 45 km/h, feels-like under 33°C and low cloud under 70% (summit views).": "Bon quand il fait sec, rafales sous 45 km/h, ressenti sous 33 °C et nuages bas sous 70 % (vue des sommets).",
   "Calmer when wind is under 20 km/h and gusts under 30 km/h.": "Plus calme quand le vent est sous 20 km/h et les rafales sous 30 km/h.",
   "Raining now": "Il pleut en ce moment",
+  "Radar: MMS Trou aux Cerfs, via RainViewer": "Radar : MMS Trou aux Cerfs, via RainViewer",
+  "Radar echoes in the latest frame.": "Échos radar sur la dernière image.",
+  "Radar echoes in the last 2 hours.": "Échos radar ces 2 dernières heures.",
+  "Radar station image is recent.": "L'image de la station radar est récente.",
+  "Cannot confirm the Mauritius radar is sending data (no echoes in 2 hours).": "Impossible de confirmer que le radar de Maurice envoie des données (aucun écho en 2 heures).",
+  "No radar covers this place.": "Aucun radar ne couvre cet endroit.",
+  "Latest radar frame is more than 30 minutes old.": "La dernière image radar a plus de 30 minutes.",
+  "Radar check failed.": "La vérification du radar a échoué.",
+  "Weather data by RainViewer": "Données météo par RainViewer",
 };

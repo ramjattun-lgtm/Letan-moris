@@ -33,3 +33,11 @@ Candidates evaluated for later: Open-Meteo ensemble API (confidence), ECMWF open
 - **NOAA Coral Reef Watch** — lagoon heat stress.
 - **ntfy.sh** (free, public topics) — community reports fallback and area alerts.
 - **Neon Postgres** (free plan) — community reports, likes, flags. No personal data.
+
+## Rain radar — RainViewer (MMS Trou aux Cerfs radar, id FIMP)
+- Used only for the "Now" slot of "Rain in the next 6 hours": is it raining at this place right now?
+- Free Weather Maps API (personal, educational and small community use; no key). Credit "Weather data by RainViewer" is always shown on the card.
+- Limits of the free tier since Jan 2026: zoom 7 (about 1.1 km per pixel), Universal Blue colours only, no radar forecast.
+- "Radar live" (green dot) only when the latest frame is under 30 minutes old AND the Mauritius radar is proven to be sending data (echoes near Trou aux Cerfs, or a recent station image). Otherwise "Radar not in use" (grey) and the app uses reports, then the model.
+- Rodrigues: no radar; always reports and model.
+- Thresholds: 20 dBZ or more = rain; 40 dBZ or more = heavy rain. Never presented as official; MMS remains the only source of warnings.

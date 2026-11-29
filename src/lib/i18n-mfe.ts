@@ -74,4 +74,8 @@ export const MFE: Record<string, string> = {
   "🦟 Mosquito weather": "🦟 Letan moustik",
   "Very favourable": "Bien favorab",
   "Raining now": "Lapli pe tombe aster",
+  "Radar: MMS Trou aux Cerfs, via RainViewer": "Radar: MMS Trou aux Cerfs, atraver RainViewer",
+  "No radar covers this place.": "Pena radar ki kouver sa landrwa-la.",
+  "Cannot confirm the Mauritius radar is sending data (no echoes in 2 hours).": "Pa kapav konfirm ki radar Moris pe avoy done (okenn eko dan 2 erdtan).",
+  "Weather data by RainViewer": "Done meteo par RainViewer",
 };
