@@ -48,3 +48,34 @@ jobs:
           for n in re.findall(r'<Name>([^<]+)</Name>',x):
               if re.search(r'(?i)IMERG|Precipitation_Rate|GeoColor|Himawari|Meteosat|SST|Sea_Surface_Temp|AMSR',n): print(n)
           PY
+      - name: Details for building (legends, point values, pass times)
+        run: |
+          W="https://view.eumetsat.int/geoserver/wms?service=WMS&version=1.3.0"
+          for L in msg_iodc:h63 eps:osisaf_avhrr_l3_sst eps:m03_ascat_wind msg_iodc:ir108; do
+            echo "== $L legend"
+            curl -sS -m 60 "$W&request=GetLegendGraphic&format=application/json&layer=$L" | head -c 3000; echo
+          done
+          echo "== h63 point value (Curepipe)"
+          curl -sS -m 60 "$W&request=GetFeatureInfo&layers=msg_iodc:h63&query_layers=msg_iodc:h63&crs=EPSG:4326&bbox=-20.8,57.0,-19.8,58.0&width=101&height=101&i=50&j=50&info_format=application/json" | head -c 1500; echo
+          echo "== sst point value (off Flic en Flac)"
+          curl -sS -m 60 "$W&request=GetFeatureInfo&layers=eps:osisaf_avhrr_l3_sst&query_layers=eps:osisaf_avhrr_l3_sst&crs=EPSG:4326&bbox=-20.8,56.8,-19.8,57.8&width=101&height=101&i=30&j=50&info_format=application/json" | head -c 1500; echo
+          echo "== ascat last times"
+          python3 - <<'PY'
+          import re
+          x=open('caps.xml',encoding='utf-8',errors='ignore').read()
+          for n in ['eps:m01_ascat_wind','eps:m03_ascat_wind','msg_iodc:h63','eps:osisaf_avhrr_l3_sst']:
+              i=x.find('<Name>'+n+'</Name>'); seg=x[i:i+8000]
+              d=re.search(r'<Dimension name="time"[^>]*>([^<]*)',seg)
+              print(n, (d.group(1)[:200]+' ... '+d.group(1)[-300:]) if d else None)
+              s=re.search(r'<Style>.*?</Style>',seg,re.S); print('  style:', re.sub(r'\s+',' ',s.group(0))[:300] if s else None)
+          PY
+          echo "== ascat over SW Indian Ocean, last 12 passes (Metop B and C)"
+          python3 - <<'PY'
+          import re, urllib.request, io
+          from PIL import Image
+          x=open('caps.xml',encoding='utf-8',errors='ignore').read()
+          for n in ['eps:m01_ascat_wind','eps:m03_ascat_wind']:
+              i=x.find('<Name>'+n+'</Name>'); seg=x[i:i+8000]
+              d=re.search(r'<Dimension name="time"[^>]*>([^<]*)',seg).group(1)
+              print(n, 'time format sample:', d[-120:])
+          PY
