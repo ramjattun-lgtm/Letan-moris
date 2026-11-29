@@ -42,3 +42,23 @@ jobs:
                       print(n,label,'bytes',len(b),'non-transparent px',px)
                   except Exception as e: print(n,label,'ERR',str(e)[:120])
           PY
+      - name: Lightning over the last 24 hours, by region
+        run: |
+          python3 - <<'PY'
+          import urllib.request, io, datetime as dt
+          from PIL import Image
+          boxes={"Congo (control)":"-5,15,5,30","Madagascar":"-26,43,-12,51","Reunion-Mauritius sea 53-58E":"-24,53,-17,58","East of Mauritius 58-65E":"-24,58,-17,65","Mauritius island":"-20.6,57.25,-19.9,57.85"}
+          now=dt.datetime.utcnow().replace(minute=(dt.datetime.utcnow().minute//5)*5,second=0,microsecond=0)-dt.timedelta(minutes=15)
+          tot={k:0 for k in boxes}; hours={k:0 for k in boxes}
+          for h in range(0,24):
+              t=(now-dt.timedelta(hours=h)).strftime('%Y-%m-%dT%H:%M:00.000Z')
+              for k,b in boxes.items():
+                  u=f"https://view.eumetsat.int/geoserver/wms?service=WMS&version=1.3.0&request=GetMap&layers=mtg_fd:li_afa&styles=&crs=EPSG:4326&bbox={b}&width=200&height=200&format=image/png&transparent=true&time={t}"
+                  try:
+                      im=Image.open(io.BytesIO(urllib.request.urlopen(u,timeout=60).read())).convert('RGBA')
+                      px=sum(1 for p in im.getdata() if p[3]>10)
+                  except Exception as e: px=-1
+                  tot[k]+=max(px,0); hours[k]+= 1 if px>0 else 0
+              print(t, {k:'' for k in []})
+          for k in boxes: print(f"{k}: lightning in {hours[k]} of 24 hourly snapshots, {tot[k]} px total")
+          PY
