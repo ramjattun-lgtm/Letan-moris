@@ -132,3 +132,14 @@ describe("Radar is only 'live' when the Mauritius radar itself is sending (29 No
     expect(rainNow({ currentMm: 0, nowSec, reports: [{ id: "a", kind: "light", time: nowSec - 60, km: 1 }], radar: sat(true) })?.source).toBe("reports");
   });
 });
+
+import { nextHoursHeadline } from "@/lib/weather/intelligence/next-hours";
+describe("High chance, tiny amounts (screenshot 29 Nov 13:23: 100% with 0.1–0.2 mm)", () => {
+  it("says drizzle, not 'a shower is possible… mostly dry'", () => {
+    const h = (label: string, pct: number, mm: number) => ({ time: label, label, pct, mm, rain: (pct >= 60 && mm >= 0.5 ? "likely" : pct >= 30 || mm >= 0.2 ? "possible" : "dry") as "likely" | "possible" | "dry" });
+    const hours = [h("Now", 100, 0.2), h("14:00", 100, 0.2), h("15:00", 100, 0.1), h("16:00", 100, 0.1), h("17:00", 100, 0), h("18:00", 99, 0.1)];
+    expect(nextHoursHeadline(hours as never)).toBe("Drizzle or light on-and-off rain likely now (up to 100%), but only small amounts (<1 mm over 6 hours).");
+    const one = [h("Now", 40, 0.2), h("14:00", 10, 0), h("15:00", 5, 0), h("16:00", 5, 0), h("17:00", 5, 0), h("18:00", 5, 0)];
+    expect(nextHoursHeadline(one as never)).toBe("A shower is possible now (40%). Mostly dry otherwise.");
+  });
+});

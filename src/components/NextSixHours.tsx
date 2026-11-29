@@ -82,7 +82,7 @@ export function NextSixHours({ f }: { f: Forecast }) {
             </div>
             <span className="text-[11px] font-semibold text-muted dark:text-slate-400">{tr(h.label === "Now" ? t("next6.now") : h.label)}</span>
             <span className="text-xs font-bold text-rain dark:text-rain-soft">{raining ? `☔ ${t("next6.raining")}` : tr(h.pct === null ? "—" : `${h.pct}%`)}</span>
-            <span className="text-[10px] text-muted dark:text-slate-400">{raining ? t(now.source === "radar" ? "next6.radarShort" : now.source === "satellite" ? "next6.satShort" : now.source === "reports" ? "next6.reported" : "next6.modelShort") : tr(h.mm === null ? "—" : h.mm >= 0.1 ? `${h.mm} mm` : t("next6.dryShort"))}</span>
+            <span className="text-[10px] text-muted dark:text-slate-400">{raining ? t(now.source === "radar" ? "next6.radarShort" : now.source === "satellite" ? "next6.satShort" : now.source === "reports" ? "next6.reported" : "next6.modelShort") : tr(h.mm === null ? "—" : h.mm >= 0.1 ? `${h.mm} mm` : (h.pct ?? 0) >= 30 ? t("next6.trace") : t("next6.dryShort"))}</span>
             <span className="sr-only">{tr(raining ? "Raining now" : WORD[h.rain])}</span>
           </li>
           );

@@ -49,6 +49,12 @@ export function nextHoursHeadline(hours: NextHour[], t: T = EN): string {
   const maybe = hours.findIndex((h) => h.rain === "possible");
   const when = (i: number) => (i === 0 ? t("next6.whenNow") : t("next6.whenFrom", { time: hours[i].label }));
   if (first >= 0) return t("next6.likely", { when: when(first), pct: hours[first].pct ?? "—", mm: round1(total) });
+  // High chance but tiny amounts (e.g. 100% and 0.1 mm an hour) is drizzle, not "a shower is possible".
+  const drizzle = hours.filter((h) => h.rain !== "unknown" && (h.pct ?? 0) >= 60);
+  if (maybe >= 0 && drizzle.length >= 2 && total < 2) {
+    const i = hours.findIndex((h) => (h.pct ?? 0) >= 60);
+    return t("next6.drizzle", { when: when(i), pct: Math.max(...drizzle.map((h) => h.pct ?? 0)), mm: round1(total) });
+  }
   if (maybe >= 0) return t("next6.possible", { when: when(maybe), pct: hours[maybe].pct ?? "—" });
   return t("next6.dry");
 }
