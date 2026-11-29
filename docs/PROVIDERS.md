@@ -41,3 +41,5 @@ Candidates evaluated for later: Open-Meteo ensemble API (confidence), ECMWF open
 - "Radar live" (green dot) only when the latest frame is under 30 minutes old AND the Mauritius radar is proven to be sending data (echoes near Trou aux Cerfs, or a recent station image). Otherwise "Radar not in use" (grey) and the app uses reports, then the model.
 - Rodrigues: no radar; always reports and model.
 - Thresholds: 20 dBZ or more = rain; 40 dBZ or more = heavy rain. Never presented as official; MMS remains the only source of warnings.
+- Also used by River watch: rain on the live radar over a river's upper hills right now raises its level (30 dBZ or more → at least Moderate, 40 dBZ or more → High); it never lowers a level. River watch shows the same green/grey radar pill.
+- Phone alerts: heavy rain (40 dBZ or more) on the live radar within 8 km of an area centre sends one alert per area per 3-hour block ("Heavy rain on the radar now"). River watch High (forecast or radar) also alerts the areas downstream.

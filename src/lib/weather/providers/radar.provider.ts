@@ -134,60 +134,75 @@ async function stationTime(): Promise<number | null> {
   }
 }
 
+export interface RadarFrame {
+  status: "live" | "off";
+  reason: string;
+  frameTime: number | null;
+  png: { width: number; height: number; data: Uint8Array | Buffer } | null;
+  tx: number;
+  ty: number;
+}
+
 /**
- * Is it raining here now, according to the radar? "live" only when the latest frame is recent AND the
- * radar is proven to be sending data (fresh station image, or echoes somewhere on the map in the last 2 h).
- * Otherwise "off" — the app then uses reports and the forecast, and says so.
+ * The latest Mauritius radar picture (one zoom-7 tile covers the whole island). "live" only when the frame is
+ * under 30 minutes old AND the Mauritius radar is proven to be sending data (echoes near Trou aux Cerfs in the
+ * last 2 hours, or a recent station image). Otherwise "off": callers must then ignore the radar.
  */
-export async function radarNow(p: { lat: number; lon: number }, nowSec = Math.floor(Date.now() / 1000)): Promise<RadarNow> {
-  const base = { frameTime: null, raining: false, heavy: false, dbz: null, nearestKm: null, checkedAt: new Date(nowSec * 1000).toISOString(), credit: RADAR_CREDIT };
-  if (distKm(p, RADAR_SITE) > RADAR_RANGE_KM) return { ...base, status: "outside", reason: "No radar covers this place." };
+export async function latestRadar(nowSec = Math.floor(Date.now() / 1000)): Promise<RadarFrame> {
+  const site = tileOf(RADAR_SITE.lat, RADAR_SITE.lon);
+  const off = (reason: string, frameTime: number | null = null): RadarFrame => ({ status: "off", reason, frameTime, png: null, tx: site.tx, ty: site.ty });
   try {
     const mapsRes = await fetch(MAPS, { next: { revalidate: 300 }, signal: AbortSignal.timeout(6000) });
-    if (!mapsRes.ok) return { ...base, status: "off", reason: `Radar service not answering (HTTP ${mapsRes.status}).` };
+    if (!mapsRes.ok) return off(`Radar service not answering (HTTP ${mapsRes.status}).`);
     const maps = (await mapsRes.json()) as { host?: string; radar?: { past?: { time: number; path: string }[] } };
     const frames = (maps.radar?.past ?? []).slice().sort((a, b) => b.time - a.time);
-    if (!maps.host || !frames.length) return { ...base, status: "off", reason: "No radar frames available." };
+    if (!maps.host || !frames.length) return off("No radar frames available.");
     const latest = frames[0];
-    if (nowSec - latest.time > 30 * 60) return { ...base, status: "off", reason: "Latest radar frame is more than 30 minutes old." };
-    const t = tileOf(p.lat, p.lon);
-    const url = (f: { path: string }) => `${maps.host}${f.path}/256/${Z}/${t.tx}/${t.ty}/${COLOR}/0_0.png`;
-    const st0 = tileOf(RADAR_SITE.lat, RADAR_SITE.lon);
-    const site = st0.tx === t.tx && st0.ty === t.ty ? { px: st0.px, py: st0.py } : undefined;
-    const now = sampleTile(await getTile(url(latest)), t.px, t.py, t.kmPerPx, site);
-    // Proof the radar is on: a fresh station image, or echoes on the map in the last 2 hours.
-    let alive = now.echoes > 0;
-    let reason = "Radar echoes in the latest frame.";
-    if (!alive) {
-      const st = await stationTime();
-      if (st && nowSec - st <= 30 * 60) {
-        alive = true;
-        reason = "Radar station image is recent.";
-      }
+    if (nowSec - latest.time > 30 * 60) return off("Latest radar frame is more than 30 minutes old.", latest.time);
+    const url = (f: { path: string }) => `${maps.host}${f.path}/256/${Z}/${site.tx}/${site.ty}/${COLOR}/0_0.png`;
+    const sp = { px: site.px, py: site.py };
+    const png = await getTile(url(latest));
+    if (sampleTile(png, site.px, site.py, site.kmPerPx, sp).echoes > 0) return { status: "live", reason: "Radar echoes in the latest frame.", frameTime: latest.time, png, tx: site.tx, ty: site.ty };
+    const st = await stationTime();
+    if (st && nowSec - st <= 30 * 60) return { status: "live", reason: "Radar station image is recent.", frameTime: latest.time, png, tx: site.tx, ty: site.ty };
+    for (const f of frames.slice(1, 12)) {
+      if (sampleTile(await getTile(url(f)), site.px, site.py, site.kmPerPx, sp).echoes > 0)
+        return { status: "live", reason: "Radar echoes in the last 2 hours.", frameTime: latest.time, png, tx: site.tx, ty: site.ty };
     }
-    if (!alive) {
-      for (const f of frames.slice(1, 12)) {
-        const s = sampleTile(await getTile(url(f)), t.px, t.py, t.kmPerPx, site);
-        if (s.echoes > 0) {
-          alive = true;
-          reason = "Radar echoes in the last 2 hours.";
-          break;
-        }
-      }
-    }
-    if (!alive) return { ...base, status: "off", frameTime: latest.time, reason: "Cannot confirm the Mauritius radar is sending data (no echoes in 2 hours)." };
-    const dbz = now.maxDbzHere;
-    return {
-      ...base,
-      status: "live",
-      reason,
-      frameTime: latest.time,
-      dbz,
-      raining: dbz !== null && dbz >= RAIN_DBZ,
-      heavy: dbz !== null && dbz >= HEAVY_DBZ,
-      nearestKm: now.nearestKm,
-    };
+    return off("Cannot confirm the Mauritius radar is sending data (no echoes in 2 hours).", latest.time);
   } catch (e) {
-    return { ...base, status: "off", reason: `Radar not available: ${(e as Error).message}` };
+    return off(`Radar not available: ${(e as Error).message}`);
   }
+}
+
+/** Strongest echo (dBZ) within radiusKm of a point on a live frame; null = no echo, or point not on the tile. */
+export function dbzNear(frame: RadarFrame, p: { lat: number; lon: number }, radiusKm: number): number | null {
+  if (frame.status !== "live" || !frame.png) return null;
+  const t = tileOf(p.lat, p.lon);
+  if (t.tx !== frame.tx || t.ty !== frame.ty) return null;
+  const r = Math.max(1, Math.round(radiusKm / t.kmPerPx));
+  let max: number | null = null;
+  for (let dy = -r; dy <= r; dy++)
+    for (let dx = -r; dx <= r; dx++) {
+      if (Math.hypot(dx, dy) > r) continue;
+      const x = t.px + dx, y = t.py + dy;
+      if (x < 0 || y < 0 || x >= frame.png.width || y >= frame.png.height) continue;
+      const i = (y * frame.png.width + x) * 4;
+      const d = pixelDbz(frame.png.data[i], frame.png.data[i + 1], frame.png.data[i + 2], frame.png.data[i + 3]);
+      if (d !== null) max = Math.max(max ?? -99, d);
+    }
+  return max;
+}
+
+/** Is it raining at this place now, according to the radar? */
+export async function radarNow(p: { lat: number; lon: number }, nowSec = Math.floor(Date.now() / 1000), frame?: RadarFrame): Promise<RadarNow> {
+  const base = { frameTime: null, raining: false, heavy: false, dbz: null, nearestKm: null, checkedAt: new Date(nowSec * 1000).toISOString(), credit: RADAR_CREDIT };
+  if (distKm(p, RADAR_SITE) > RADAR_RANGE_KM) return { ...base, status: "outside", reason: "No radar covers this place." };
+  const f = frame ?? (await latestRadar(nowSec));
+  if (f.status !== "live" || !f.png) return { ...base, status: "off", reason: f.reason, frameTime: f.frameTime };
+  const t = tileOf(p.lat, p.lon);
+  if (t.tx !== f.tx || t.ty !== f.ty) return { ...base, status: "outside", reason: "No radar covers this place." };
+  const s = sampleTile(f.png, t.px, t.py, t.kmPerPx);
+  const dbz = s.maxDbzHere;
+  return { ...base, status: "live", reason: f.reason, frameTime: f.frameTime, dbz, raining: dbz !== null && dbz >= RAIN_DBZ, heavy: dbz !== null && dbz >= HEAVY_DBZ, nearestKm: s.nearestKm };
 }

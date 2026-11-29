@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { fail, ok } from "@/lib/api";
 import { getRiverWatch } from "@/lib/weather/intelligence/river-watch.server";
+import { latestRadar } from "@/lib/weather/providers/radar.provider";
 
 export const dynamic = "force-dynamic";
 
@@ -9,7 +10,10 @@ export async function GET(req: NextRequest) {
   const island = req.nextUrl.searchParams.get("island") ?? "mauritius";
   if (island !== "mauritius" && island !== "rodrigues") return NextResponse.json({ error: "bad_request", message: "island must be mauritius or rodrigues" }, { status: 400 });
   try {
-    return ok({ island, rivers: await getRiverWatch(island), retrievedAt: new Date().toISOString() }, 900);
+    const frame = island === "mauritius" ? await latestRadar().catch(() => null) : null;
+    const rivers = await getRiverWatch(island, frame);
+    const radar = island === "rodrigues" ? { status: "outside", frameTime: null, reason: "No radar covers Rodrigues." } : { status: frame?.status ?? "off", frameTime: frame?.frameTime ?? null, reason: frame?.reason ?? "Radar not available." };
+    return ok({ island, rivers, radar, retrievedAt: new Date().toISOString() }, 300);
   } catch (e) {
     return fail(e);
   }

@@ -5,6 +5,7 @@ import { KINDS, summariseHazards, type Report } from "./lapli";
 import { formatUtcAsMU, hhmm, nowMU } from "@/lib/time";
 import { QUAKE_SIGNS, type Quake } from "@/lib/weather/intelligence/quake.service";
 import type { RiverAssessment } from "@/lib/weather/intelligence/river.service";
+import { dbzNear, HEAVY_DBZ, type RadarFrame } from "@/lib/weather/providers/radar.provider";
 
 // Location alerts by area, sent as free ntfy notifications. People follow the area of a saved
 // place (Home, Work, School…) in the free ntfy app. Independent alerts — never MMS warnings.
@@ -95,6 +96,28 @@ export function riverAlerts(rivers: RiverForAlert[], now = nowMU()): Record<stri
         loc: knownLoc(r.downstream[0]),
       });
     }
+  }
+  return out;
+}
+
+/** Heavy rain on the live Mauritius radar over an area right now. One alert per area per 3-hour block. */
+export function radarAlerts(frame: RadarFrame | null, now = nowMU()): Record<string, AreaAlert[]> {
+  const out: Record<string, AreaAlert[]> = {};
+  if (!frame || frame.status !== "live" || !frame.frameTime) return out;
+  const block = Math.floor(Number(now.slice(11, 13)) / 3);
+  const at = nowMU(new Date(frame.frameTime * 1000)).slice(11, 16);
+  for (const a of ALERT_AREAS) {
+    if (a.key === "rodrigues") continue;
+    const dbz = dbzNear(frame, a, 8);
+    if (dbz === null || dbz < HEAVY_DBZ) continue;
+    out[a.key] = [
+      {
+        key: `radar-heavy-${a.key}-${now.slice(0, 10)}-${block}`,
+        priority: 4,
+        title: `Heavy rain on the radar now: ${a.name}`,
+        body: `The Mauritius radar shows heavy rain over the ${a.name} area right now (radar image ${at}). Watch for water on roads and rivers rising fast. Radar estimate, not an official warning.`,
+      },
+    ];
   }
   return out;
 }

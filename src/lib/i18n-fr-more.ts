@@ -114,4 +114,9 @@ export const FR_MORE: Record<string, string> = {
   "Latest radar frame is more than 30 minutes old.": "La dernière image radar a plus de 30 minutes.",
   "Radar check failed.": "La vérification du radar a échoué.",
   "Weather data by RainViewer": "Données météo par RainViewer",
+  "No radar here · forecast only": "Pas de radar ici · prévision seulement",
+  "Radar not in use · forecast only": "Radar non utilisé · prévision seulement",
+  "Radar not available.": "Radar indisponible.",
+  "No radar covers Rodrigues.": "Aucun radar ne couvre Rodrigues.",
+  "We estimate rain over each river's upper catchment from the forecast and, when it is live, the Mauritius radar. There is no public live river-level data, so we cannot show how high the water is.": "Nous estimons la pluie sur le haut de chaque bassin à partir de la prévision et, quand il est en direct, du radar de Maurice. Il n'existe pas de données publiques en direct sur le niveau des rivières : nous ne pouvons pas montrer la hauteur de l'eau.",
 };

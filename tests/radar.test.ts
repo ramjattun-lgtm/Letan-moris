@@ -55,3 +55,43 @@ describe("Mauritius radar (RainViewer Universal Blue)", () => {
     expect(rainNow({ currentMm: 0.5, reports: [], radar: { status: "off", raining: false, heavy: false } })?.source).toBe("model");
   });
 });
+
+import { dbzNear, type RadarFrame } from "@/lib/weather/providers/radar.provider";
+import { radarBoost } from "@/lib/weather/intelligence/river-watch.server";
+import { radarAlerts, ALERT_AREAS } from "@/lib/community/area-alerts";
+
+function frameWith(lat: number, lon: number, rgba: [number, number, number, number]): RadarFrame {
+  const t = tileOf(lat, lon);
+  return { status: "live", reason: "test", frameTime: 1_800_000_000, png: tile([{ x: t.px, y: t.py, r: 2, rgba }]), tx: t.tx, ty: t.ty };
+}
+
+describe("Radar in River watch and phone alerts", () => {
+  const plateau = ALERT_AREAS.find((a) => a.key === "plateau")!;
+
+  it("reads the strongest echo near a point, only on a live frame", () => {
+    const f = frameWith(plateau.lat, plateau.lon, ORANGE_45);
+    expect(dbzNear(f, plateau, 3)).toBe(45);
+    expect(dbzNear({ ...f, status: "off" }, plateau, 3)).toBeNull();
+  });
+
+  it("raises a river to high on heavy radar rain upstream, never lowers it", () => {
+    const base = { level: "low" as const, past3h: 0, next3h: 0, next6h: 0, max1h: null, message: "Little rain upstream." };
+    const hi = radarBoost(base, 45, "the Moka range");
+    expect(hi.level).toBe("high");
+    expect(hi.message).toBe("Heavy rain on the radar over the Moka range right now. Little rain upstream.");
+    expect(radarBoost(base, 32, "x").level).toBe("moderate");
+    expect(radarBoost({ ...base, level: "high" }, 32, "x").level).toBe("high");
+    expect(radarBoost(base, 25, "x")).toBe(base);
+    expect(radarBoost(base, null, "x")).toBe(base);
+  });
+
+  it("sends one heavy-rain-on-radar alert per area per 3 hours, never for Rodrigues", () => {
+    const a = radarAlerts(frameWith(plateau.lat, plateau.lon, ORANGE_45), "2026-11-29T10:20");
+    expect(a.plateau[0].key).toBe("radar-heavy-plateau-2026-11-29-3");
+    expect(a.plateau[0].title).toBe("Heavy rain on the radar now: Central Plateau");
+    expect(a.plateau[0].body).toContain("not an official warning");
+    expect(a.rodrigues).toBeUndefined();
+    expect(radarAlerts(frameWith(plateau.lat, plateau.lon, BLUE_25), "2026-11-29T10:20")).toEqual({});
+    expect(radarAlerts(null)).toEqual({});
+  });
+});

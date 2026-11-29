@@ -78,4 +78,6 @@ export const MFE: Record<string, string> = {
   "No radar covers this place.": "Pena radar ki kouver sa landrwa-la.",
   "Cannot confirm the Mauritius radar is sending data (no echoes in 2 hours).": "Pa kapav konfirm ki radar Moris pe avoy done (okenn eko dan 2 erdtan).",
   "Weather data by RainViewer": "Done meteo par RainViewer",
+  "No radar here · forecast only": "Pena radar isi · zis previzion",
+  "Radar not in use · forecast only": "Radar pa pe servi · zis previzion",
 };

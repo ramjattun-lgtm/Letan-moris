@@ -9,6 +9,7 @@ import { FLOOD_SITES } from "@/data/flood-sites";
 import { getLocality } from "@/data/localities";
 import { ago, formatUtcAsMU } from "@/lib/time";
 import { tr } from "@/lib/i18n";
+import { RadarPill, type RadarState } from "@/components/RadarPill";
 
 type RiverItem = RiverAssessment & { id: string; name: string; downstream: string[]; downstreamText: string; upstreamText: string; floodSites: string[]; outings: string[] };
 
@@ -17,7 +18,7 @@ const LABEL = { high: "High", moderate: "Moderate", low: "Low" } as const;
 
 export default function RiversPage() {
   const { island, location, ready } = useAppState();
-  const api = useApi<{ island: string; rivers: RiverItem[]; retrievedAt: string }>(ready ? `/api/rivers?island=${island}` : null);
+  const api = useApi<{ island: string; rivers: RiverItem[]; retrievedAt: string; radar?: RadarState }>(ready ? `/api/rivers?island=${island}` : null);
   const d = api.data && api.data.island === island ? api.data : null;
   const raised = d?.rivers.filter((r) => r.level === "high" || r.level === "moderate") ?? [];
 
@@ -27,8 +28,9 @@ export default function RiversPage() {
       <p className="mb-3 text-sm text-muted dark:text-slate-400">{tr("Is heavy rain falling upstream? Our rivers are short and steep: they can rise within an hour of heavy rain in the hills — even when it is dry in the towns below.")}</p>
 
       <div className="mb-3 rounded-2xl border-2 border-[#C92A2A] bg-[#FFF0F0] p-3 text-sm text-[#A61E1E] dark:bg-[#3A1212] dark:text-[#FFB4B4]">
-        <strong>{tr("Rain upstream, not river levels.")}</strong> {tr("We estimate rain over each river's upper catchment from the forecast. There is no public live river-level data, so we cannot show how high the water is.")}
+        <strong>{tr("Rain upstream, not river levels.")}</strong> {tr("We estimate rain over each river's upper catchment from the forecast and, when it is live, the Mauritius radar. There is no public live river-level data, so we cannot show how high the water is.")}
       </div>
+      <RadarPill radar={d?.radar ?? (d ? { status: "off", frameTime: null, reason: "Radar not available." } : null)} />
 
       <ErrorBanner error={api.error} hasData={!!d} savedAt={api.savedAt} />
       {!d ? (
