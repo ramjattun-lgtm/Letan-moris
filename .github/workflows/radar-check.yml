@@ -51,3 +51,9 @@ jobs:
         run: |
           curl -sS -m 20 -o cov.png "https://tilecache.rainviewer.com/v2/coverage/0/256/7/84/71/0/0_0.png" -w "%{http_code}\n"
           node -e 'const {PNG}=require("/tmp/p/node_modules/pngjs");try{const p=PNG.sync.read(require("fs").readFileSync("cov.png"));let n=0;for(let i=3;i<p.data.length;i+=4)if(p.data[i]>=8)n++;console.log("coverage pixels",n)}catch(e){console.log(e.message)}'
+      - name: ASCAT picture (base64)
+        run: |
+          img=$(curl -sS -L -m 60 "https://letanmoris.vercel.app/api/ascat" | jq -r .image)
+          curl -sS -m 60 -D h.txt "$img" -o a.png; grep -i content-type h.txt
+          python3 -c "from PIL import Image; im=Image.open('a.png'); im.thumbnail((480,360)); im.convert('RGB').save('a.jpg', quality=70)"
+          echo "BEGIN"; base64 -w0 a.jpg; echo; echo "END"
