@@ -23,16 +23,17 @@ export function NextSixHours({ f }: { f: Forecast }) {
   const hours = nextHours(f.hourly);
   const record = trackRecord(location);
   const [reports, setReports] = useState<Report[]>([]);
-  const [radar, setRadar] = useState<RadarView | null>(null);
+  const [radarFor, setRadarFor] = useState<{ loc: string; r: RadarView } | null>(null);
+  const radar = radarFor?.loc === location.id ? radarFor.r : null;
   const [why, setWhy] = useState(false);
   useEffect(() => {
     let live = true;
-    setRadar(null);
+    const loc = location.id;
     const load = () =>
       fetch(`/api/radar-now?loc=${encodeURIComponent(location.id)}`, { cache: "no-store" })
         .then((r) => r.json())
-        .then((j: RadarView) => live && setRadar(j))
-        .catch(() => live && setRadar({ status: "off", reason: "Radar check failed.", raining: false, heavy: false, nearestKm: null, frameTime: null }));
+        .then((j: RadarView) => live && setRadarFor({ loc, r: j }))
+        .catch(() => live && setRadarFor({ loc, r: { status: "off", reason: "Radar check failed.", raining: false, heavy: false, nearestKm: null, frameTime: null } }));
     load();
     const id = setInterval(load, 5 * 60 * 1000);
     return () => {
