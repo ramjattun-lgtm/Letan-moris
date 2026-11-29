@@ -64,7 +64,7 @@ export const NOW_RADIUS_KM = 5;
 export const NOW_WINDOW_MIN = 30;
 
 export interface RainNow {
-  source: "radar" | "reports" | "model";
+  source: "radar" | "satellite" | "reports" | "model";
   reports: number; // independent phones that reported rain nearby in the window
   heavy: boolean;
   lastMin: number; // minutes since the most recent rain report (0 for the model)
@@ -73,7 +73,7 @@ export interface RainNow {
 type NearReport = { kind: string; time: number; km: number; dev?: string; id: string };
 
 export interface RadarInput {
-  status: "live" | "off" | "outside";
+  status: "live" | "satellite" | "off" | "outside";
   raining: boolean;
   heavy: boolean;
 }
@@ -81,7 +81,8 @@ export interface RadarInput {
 /**
  * Evidence that it is raining now near the place, best first:
  * 1. the radar (when live) shows rain here; 2. people nearby reported rain (a later "stopped" report cancels);
- * 3. the radar is live and dry → nothing; 4. no radar → the model's latest value.
+ * 3. the satellite estimate shows rain here; 4. the radar is live and dry → nothing; 5. the model's latest value.
+ * A dry satellite estimate proves nothing (it misses short trade-wind showers), so it never cancels anything.
  */
 export function rainNow(opts: { currentMm: number | null; reports: NearReport[]; nowSec?: number; radar?: RadarInput | null }): RainNow | null {
   if (opts.radar?.status === "live" && opts.radar.raining) return { source: "radar", reports: 0, heavy: opts.radar.heavy, lastMin: 0 };
@@ -95,6 +96,7 @@ export function rainNow(opts: { currentMm: number | null; reports: NearReport[];
     return { source: "reports", reports: phones, heavy: wet.some((r) => r.kind !== "light"), lastMin };
   }
   if (lastStop) return null;
+  if (opts.radar?.status === "satellite" && opts.radar.raining) return { source: "satellite", reports: 0, heavy: opts.radar.heavy, lastMin: 0 };
   if (opts.radar?.status === "live") return null;
   if ((opts.currentMm ?? 0) >= 0.1) return { source: "model", reports: 0, heavy: (opts.currentMm ?? 0) >= 2, lastMin: 0 };
   return null;
@@ -107,5 +109,6 @@ export function rainNowHeadline(r: RainNow, t: T = EN): string {
     return t(r.heavy ? "next6.nowHeavyReported" : "next6.nowReported", { people, km: NOW_RADIUS_KM, min: r.lastMin });
   }
   if (r.source === "radar") return t(r.heavy ? "next6.nowRadarHeavy" : "next6.nowRadar");
+  if (r.source === "satellite") return t(r.heavy ? "next6.nowSatHeavy" : "next6.nowSat");
   return t("next6.nowModel");
 }

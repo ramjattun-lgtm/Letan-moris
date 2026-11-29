@@ -97,7 +97,13 @@ export function sampleTile(png: { width: number; height: number; data: Uint8Arra
   return { maxDbzHere: maxHere, nearestKm, nearestDbz, echoes };
 }
 
-export type RadarStatus = "live" | "off" | "outside";
+/**
+ * live      = the Mauritius radar itself is sending (green)
+ * satellite = no working radar; RainViewer's global rain map, a rough satellite-based estimate (blue)
+ * off       = nothing usable (grey); outside = no radar here and no estimate either
+ */
+export type RadarStatus = "live" | "satellite" | "off" | "outside";
+export const SATELLITE_CREDIT = "Satellite rain estimate, via RainViewer";
 
 export interface RadarNow {
   status: RadarStatus;
@@ -152,7 +158,8 @@ async function covered(p: { lat: number; lon: number }): Promise<boolean> {
 }
 
 export interface RadarFrame {
-  status: "live" | "off";
+  status: "live" | "satellite" | "off";
+  tileUrl?: (tx: number, ty: number) => string;
   reason: string;
   frameTime: number | null;
   png: { width: number; height: number; data: Uint8Array | Buffer } | null;
@@ -178,15 +185,16 @@ export async function latestRadar(nowSec = Math.floor(Date.now() / 1000)): Promi
     if (nowSec - latest.time > 30 * 60) return off("Latest radar frame is more than 30 minutes old.", latest.time);
     // Rain shown on RainViewer's map is not proof: where there is no radar, it can come from other sources.
     // "live" needs BOTH a recent scan from the Mauritius radar itself AND radar coverage at Mauritius.
+    const tileUrl = (tx: number, ty: number) => `${maps.host}${latest.path}/256/${Z}/${tx}/${ty}/${COLOR}/0_0.png`;
+    const png = await getTile(tileUrl(site.tx, site.ty));
     const scan = await stationLastScan();
-    if (!scan) return off("Cannot read the Mauritius radar's scan list.", latest.time);
-    if (nowSec - scan > 30 * 60) {
-      const d = new Date(scan * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Indian/Mauritius" });
-      return off(`The Mauritius radar has not sent data to RainViewer since ${d}.`, latest.time);
-    }
-    if (!(await covered(RADAR_SITE))) return off("RainViewer shows no radar coverage over Mauritius.", latest.time);
-    const png = await getTile(`${maps.host}${latest.path}/256/${Z}/${site.tx}/${site.ty}/${COLOR}/0_0.png`);
-    return { status: "live", reason: "Mauritius radar scan is recent.", frameTime: latest.time, png, tx: site.tx, ty: site.ty };
+    const radarOk = !!scan && nowSec - scan <= 30 * 60 && (await covered(RADAR_SITE));
+    if (radarOk) return { status: "live", reason: "Mauritius radar scan is recent.", frameTime: latest.time, png, tx: site.tx, ty: site.ty, tileUrl };
+    // No working radar: RainViewer's map is then a rough satellite-based estimate (about 4 km).
+    const why = scan
+      ? `The Mauritius radar has not sent data to RainViewer since ${new Date(scan * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Indian/Mauritius" })}.`
+      : "The Mauritius radar is not sending data.";
+    return { status: "satellite", reason: `${why} Using RainViewer's global rain map instead: a rough satellite-based estimate that can miss short showers.`, frameTime: latest.time, png, tx: site.tx, ty: site.ty, tileUrl };
   } catch (e) {
     return off(`Radar not available: ${(e as Error).message}`);
   }
@@ -211,15 +219,36 @@ export function dbzNear(frame: RadarFrame, p: { lat: number; lon: number }, radi
   return max;
 }
 
-/** Is it raining at this place now, according to the radar? */
+/** Is it raining at this place now, according to the radar (or, failing that, the satellite estimate)? */
 export async function radarNow(p: { lat: number; lon: number }, nowSec = Math.floor(Date.now() / 1000), frame?: RadarFrame): Promise<RadarNow> {
   const base = { frameTime: null, raining: false, heavy: false, dbz: null, nearestKm: null, checkedAt: new Date(nowSec * 1000).toISOString(), credit: RADAR_CREDIT };
-  if (distKm(p, RADAR_SITE) > RADAR_RANGE_KM) return { ...base, status: "outside", reason: "No radar covers this place." };
   const f = frame ?? (await latestRadar(nowSec));
-  if (f.status !== "live" || !f.png) return { ...base, status: "off", reason: f.reason, frameTime: f.frameTime };
+  if (f.status === "off" || !f.png) return { ...base, status: "off", reason: f.reason, frameTime: f.frameTime };
   const t = tileOf(p.lat, p.lon);
-  if (t.tx !== f.tx || t.ty !== f.ty) return { ...base, status: "outside", reason: "No radar covers this place." };
-  const s = sampleTile(f.png, t.px, t.py, t.kmPerPx);
+  const radarHere = f.status === "live" && distKm(p, RADAR_SITE) <= RADAR_RANGE_KM && t.tx === f.tx && t.ty === f.ty;
+  // Outside radar range (Rodrigues) we can still use the satellite estimate.
+  const status: RadarStatus = radarHere ? "live" : "satellite";
+  let png = f.png;
+  if (t.tx !== f.tx || t.ty !== f.ty) {
+    if (!f.tileUrl) return { ...base, status: "outside", reason: "No radar covers this place." };
+    try {
+      png = await getTile(f.tileUrl(t.tx, t.ty));
+    } catch {
+      return { ...base, status: "off", reason: "Rain map not available for this place." };
+    }
+  }
+  const s = sampleTile(png, t.px, t.py, t.kmPerPx);
   const dbz = s.maxDbzHere;
-  return { ...base, status: "live", reason: f.reason, frameTime: f.frameTime, dbz, raining: dbz !== null && dbz >= RAIN_DBZ, heavy: dbz !== null && dbz >= HEAVY_DBZ, nearestKm: s.nearestKm };
+  const reason = status === "live" ? f.reason : f.status === "live" ? "No radar covers this place. Using RainViewer's global rain map: a rough satellite-based estimate that can miss short showers." : f.reason;
+  return {
+    ...base,
+    status,
+    reason,
+    credit: status === "live" ? RADAR_CREDIT : SATELLITE_CREDIT,
+    frameTime: f.frameTime,
+    dbz,
+    raining: dbz !== null && dbz >= RAIN_DBZ,
+    heavy: dbz !== null && dbz >= HEAVY_DBZ,
+    nearestKm: s.nearestKm,
+  };
 }

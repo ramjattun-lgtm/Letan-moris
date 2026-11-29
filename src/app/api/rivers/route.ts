@@ -12,7 +12,9 @@ export async function GET(req: NextRequest) {
   try {
     const frame = island === "mauritius" ? await latestRadar().catch(() => null) : null;
     const rivers = await getRiverWatch(island, frame);
-    const radar = island === "rodrigues" ? { status: "outside", frameTime: null, reason: "No radar covers Rodrigues." } : { status: frame?.status ?? "off", frameTime: frame?.frameTime ?? null, reason: frame?.reason ?? "Radar not available." };
+    const radar = island === "rodrigues" ? { status: "outside", frameTime: null, reason: "No radar covers Rodrigues." } : frame?.status === "live"
+          ? { status: "live", frameTime: frame.frameTime, reason: frame.reason }
+          : { status: "off", frameTime: null, reason: `${frame?.status === "satellite" ? "River watch uses the radar only: the satellite estimate is too rough to raise river levels. " : ""}${frame?.reason ?? "Radar not available."}`.trim() };
     return ok({ island, rivers, radar, retrievedAt: new Date().toISOString() }, 300);
   } catch (e) {
     return fail(e);

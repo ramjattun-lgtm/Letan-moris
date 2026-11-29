@@ -80,4 +80,6 @@ export const MFE: Record<string, string> = {
   "Weather data by RainViewer": "Done meteo par RainViewer",
   "No radar here · forecast only": "Pena radar isi · zis previzion",
   "Radar not in use · forecast only": "Radar pa pe servi · zis previzion",
+  "Radar not in use · reports and forecast": "Radar pa pe servi · sinialman ek previzion",
+  "No radar here · reports and forecast": "Pena radar isi · sinialman ek previzion",
 };

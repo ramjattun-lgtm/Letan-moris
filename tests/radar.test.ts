@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { PNG } from "pngjs";
 import { pixelDbz, sampleTile, tileOf, RAIN_DBZ, radarNow } from "@/lib/weather/providers/radar.provider";
 import { rainNow, rainNowHeadline } from "@/lib/weather/intelligence/next-hours";
 import { getLocality } from "@/data/localities";
@@ -39,9 +40,15 @@ describe("Mauritius radar (RainViewer Universal Blue)", () => {
     expect(dry.nearestDbz).toBeGreaterThanOrEqual(RAIN_DBZ);
   });
 
-  it("Rodrigues is outside radar range, without any network call", async () => {
-    const r = await radarNow(getLocality("port-mathurin")!);
-    expect(r.status).toBe("outside");
+  it("Rodrigues has no radar: it can only get the satellite estimate", async () => {
+    const t = tileOf(-19.6833, 63.4167);
+    const sat = { status: "satellite" as const, reason: "x", frameTime: 1, png: tile([]), tx: 84, ty: 71, tileUrl: () => "u" };
+    vi.stubGlobal("fetch", async () => new Response(new Uint8Array(PNG.sync.write(Object.assign(new PNG({ width: 256, height: 256 }), { data: Buffer.from(tile([{ x: t.px, y: t.py, r: 2, rgba: BLUE_25 }]).data) })))));
+    const r = await radarNow(getLocality("port-mathurin")!, undefined, sat);
+    vi.unstubAllGlobals();
+    expect(r.status).toBe("satellite");
+    expect(r.raining).toBe(true);
+    expect(r.credit).toBe("Satellite rain estimate, via RainViewer");
   });
 
   it("radar rain wins; a live dry radar overrides the model; reports still count", () => {
@@ -96,20 +103,32 @@ describe("Radar in River watch and phone alerts", () => {
   });
 });
 
-import { vi } from "vitest";
 import { latestRadar } from "@/lib/weather/providers/radar.provider";
 
 describe("Radar is only 'live' when the Mauritius radar itself is sending (29 Nov 2026 finding)", () => {
-  it("stays off when the radar's last scan is old, even if RainViewer's map shows rain", async () => {
+  it("falls back to the satellite estimate (blue) when the radar's last scan is old", async () => {
     const now = 1_795_942_915;
     vi.stubGlobal("fetch", async (url: string) => {
       if (url.includes("weather-maps.json")) return new Response(JSON.stringify({ host: "https://tilecache.rainviewer.com", radar: { past: [{ time: now - 115, path: "/v2/radar/x" }] } }));
       if (url.includes("0_products.json")) return new Response(JSON.stringify({ products: [{ scans: [{ timestamp: 1_754_069_460 }] }] }));
+      if (url.includes("/v2/radar/")) return new Response(new Uint8Array(PNG.sync.write(new PNG({ width: 256, height: 256 }))));
       return new Response("", { status: 404 });
     });
     const f = await latestRadar(now);
     vi.unstubAllGlobals();
-    expect(f.status).toBe("off");
-    expect(f.reason).toBe("The Mauritius radar has not sent data to RainViewer since 1 August 2025.");
+    expect(f.status).toBe("satellite");
+    expect(f.reason).toContain("The Mauritius radar has not sent data to RainViewer since 1 August 2025.");
+    expect(f.reason).toContain("rough satellite-based estimate");
+    // River watch and phone alerts read only a live radar: nothing from the satellite estimate.
+    expect(dbzNear(f, { lat: -20.3163, lon: 57.5259 }, 8)).toBeNull();
+  });
+
+  it("satellite rain counts for 'Now', but a dry satellite estimate never cancels reports or the model", () => {
+    const sat = (raining: boolean) => ({ status: "satellite" as const, raining, heavy: false });
+    expect(rainNow({ currentMm: 0, reports: [], radar: sat(true) })?.source).toBe("satellite");
+    expect(rainNowHeadline(rainNow({ currentMm: 0, reports: [], radar: sat(true) })!)).toBe("Rain at your place on the satellite estimate.");
+    expect(rainNow({ currentMm: 0.4, reports: [], radar: sat(false) })?.source).toBe("model");
+    const nowSec = 1_800_000_000;
+    expect(rainNow({ currentMm: 0, nowSec, reports: [{ id: "a", kind: "light", time: nowSec - 60, km: 1 }], radar: sat(true) })?.source).toBe("reports");
   });
 });
