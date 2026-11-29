@@ -1,0 +1,50 @@
+name: Radar check
+# Manual diagnostic: what the live site and RainViewer say about the Mauritius radar right now.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Site answer
+        run: curl -sS -m 60 "https://letan-moris.vercel.app/api/radar-now?loc=triolet" | jq . || true
+      - name: RainViewer frames
+        run: |
+          curl -sS -m 30 https://api.rainviewer.com/public/weather-maps.json -o maps.json
+          jq '{version, generated, host, last: (.radar.past[-3:])}' maps.json
+          echo "now: $(date -u +%s)"
+      - name: Mauritius tile (latest frame)
+        run: |
+          host=$(jq -r .host maps.json); path=$(jq -r '.radar.past[-1].path' maps.json)
+          url="$host$path/256/7/84/71/2/0_0.png"; echo "$url"
+          curl -sS -m 30 -D - -o tile.png "$url" | head -20
+          ls -la tile.png; file tile.png
+          python3 - <<'PY'
+          import zlib,struct
+          d=open('tile.png','rb').read()
+          print('png' if d[:8]==b'\x89PNG\r\n\x1a\n' else 'not png', len(d))
+          PY
+          npm install --silent --prefix /tmp/p pngjs@7
+          node -e '
+            const {PNG}=require("/tmp/p/node_modules/pngjs");const fs=require("fs");
+            const p=PNG.sync.read(fs.readFileSync("tile.png"));let n=0,colors={};
+            for(let i=0;i<p.data.length;i+=4){if(p.data[i+3]>=8){n++;const k=[...p.data.slice(i,i+4)].map(x=>x.toString(16).padStart(2,"0")).join("");colors[k]=(colors[k]||0)+1}}
+            console.log("size",p.width,p.height,"echo pixels",n);console.log(Object.entries(colors).sort((a,b)=>b[1]-a[1]).slice(0,15));'
+      - name: Older frames (echo pixels each)
+        run: |
+          host=$(jq -r .host maps.json)
+          for path in $(jq -r '.radar.past[].path' maps.json); do
+            curl -sS -m 20 -o t.png "$host$path/256/7/84/71/2/0_0.png"
+            node -e 'const {PNG}=require("/tmp/p/node_modules/pngjs");const p=PNG.sync.read(require("fs").readFileSync("t.png"));let n=0;for(let i=3;i<p.data.length;i+=4)if(p.data[i]>=8)n++;console.log(process.argv[1],n)' "$path"
+          done
+      - name: FIMP station image
+        run: |
+          curl -sS -m 20 -I https://data.rainviewer.com/images/FIMP/0_source.png | head -15 || true
+          curl -sS -m 20 https://data.rainviewer.com/images/FIMP/0_products.json | head -c 800 || true
+      - name: Coverage tile
+        run: |
+          curl -sS -m 20 -o cov.png "https://tilecache.rainviewer.com/v2/coverage/0/256/7/84/71/0/0_0.png" -w "%{http_code}\n"
+          node -e 'const {PNG}=require("/tmp/p/node_modules/pngjs");try{const p=PNG.sync.read(require("fs").readFileSync("cov.png"));let n=0;for(let i=3;i<p.data.length;i+=4)if(p.data[i]>=8)n++;console.log("coverage pixels",n)}catch(e){console.log(e.message)}'
