@@ -53,6 +53,7 @@ export default function BeachSeaPage() {
   const ranking = useApi<Ranking>(ready ? `/api/beaches?island=${island}` : null);
   const marine = useApi<MarineForecast>(ready && current ? `/api/marine?loc=${current.id}` : null);
   const weather = useApi<Forecast>(ready && current ? `/api/forecast?loc=${current.id}` : null);
+  const sst = useApi<{ sst: { celsius: number; quality: number; offsetKm: number } | null }>(ready && current ? `/api/sst?loc=${current.id}` : null);
   const today = nowMU().slice(0, 10);
   const date = addDays(today, day);
   const facing = current ? BEACH_FACING[current.id] ?? 270 : 270;
@@ -156,6 +157,7 @@ export default function BeachSeaPage() {
                     ["From", compass(seaNow?.waveDirection ?? null)],
                     ["Swell", fmt(seaNow?.swellHeight ?? null, " m", 1)],
                     ["Sea temperature", fmt(seaNow?.seaTemperature ?? null, "°C", 1)],
+                    ["Sea temperature (satellite)", sst.data?.sst ? `${sst.data.sst.celsius.toFixed(1)}°C` : sst.loading ? "…" : "—"],
                   ].map(([k, v]) => (
                     <div key={k} className="rounded-2xl bg-mist px-3 py-2 dark:bg-white/5">
                       <div className="label">{tr(k)}</div>
@@ -164,6 +166,10 @@ export default function BeachSeaPage() {
                   ))}
                 </div>
                 <p className="mt-2 text-[11px] text-muted dark:text-slate-400">{tr(m.provenance.resolutionNote)} {tr("Missing values are left blank, never guessed.")}</p>
+                <p className="mt-1 text-[11px] text-muted dark:text-slate-400">
+                  {tr("Sea temperature (satellite): measured from space by Metop (EUMETSAT OSI SAF), latest clear pass, twice a day — blank when clouds hide the sea.")}
+                  {sst.data?.sst && sst.data.sst.offsetKm > 0 ? ` ${tr("Nearest clear sea")}: ${sst.data.sst.offsetKm} km.` : ""} © EUMETSAT
+                </p>
               </>
             ) : (
               <p className="mt-2 text-sm text-muted">{tr(marine.error ? tr("Sea data unavailable right now.") : "Loading…")}</p>

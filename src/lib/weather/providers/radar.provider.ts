@@ -2,6 +2,7 @@
 // RainViewer Weather Maps API (personal / educational / small community use, credit required).
 // We only use it to answer "is it raining at this place now?". It is never shown as an official product.
 import { PNG } from "pngjs";
+import { h63Now, SAT_CREDIT } from "./eumetsat.provider";
 
 export const RADAR_ID = "FIMP";
 export const RADAR_CREDIT = "Radar: MMS Trou aux Cerfs, via RainViewer";
@@ -103,7 +104,7 @@ export function sampleTile(png: { width: number; height: number; data: Uint8Arra
  * off       = nothing usable (grey); outside = no radar here and no estimate either
  */
 export type RadarStatus = "live" | "satellite" | "off" | "outside";
-export const SATELLITE_CREDIT = "Satellite rain estimate, via RainViewer";
+export const SATELLITE_CREDIT = SAT_CREDIT;
 
 export interface RadarNow {
   status: RadarStatus;
@@ -219,36 +220,33 @@ export function dbzNear(frame: RadarFrame, p: { lat: number; lon: number }, radi
   return max;
 }
 
-/** Is it raining at this place now, according to the radar (or, failing that, the satellite estimate)? */
+/**
+ * Is it raining at this place now? The Mauritius radar when it is live and covers the place; otherwise
+ * EUMETSAT's satellite rain rate (H SAF H63, every 15 minutes, about 4 km). RainViewer's own map is no longer
+ * used as a satellite estimate (its source over Mauritius is not documented).
+ */
 export async function radarNow(p: { lat: number; lon: number }, nowSec = Math.floor(Date.now() / 1000), frame?: RadarFrame): Promise<RadarNow> {
   const base = { frameTime: null, raining: false, heavy: false, dbz: null, nearestKm: null, checkedAt: new Date(nowSec * 1000).toISOString(), credit: RADAR_CREDIT };
   const f = frame ?? (await latestRadar(nowSec));
-  if (f.status === "off" || !f.png) return { ...base, status: "off", reason: f.reason, frameTime: f.frameTime };
   const t = tileOf(p.lat, p.lon);
-  const radarHere = f.status === "live" && distKm(p, RADAR_SITE) <= RADAR_RANGE_KM && t.tx === f.tx && t.ty === f.ty;
-  // Outside radar range (Rodrigues) we can still use the satellite estimate.
-  const status: RadarStatus = radarHere ? "live" : "satellite";
-  let png = f.png;
-  if (t.tx !== f.tx || t.ty !== f.ty) {
-    if (!f.tileUrl) return { ...base, status: "outside", reason: "No radar covers this place." };
-    try {
-      png = await getTile(f.tileUrl(t.tx, t.ty));
-    } catch {
-      return { ...base, status: "off", reason: "Rain map not available for this place." };
-    }
+  const radarHere = f.status === "live" && !!f.png && distKm(p, RADAR_SITE) <= RADAR_RANGE_KM && t.tx === f.tx && t.ty === f.ty;
+  if (radarHere) {
+    const s = sampleTile(f.png!, t.px, t.py, t.kmPerPx);
+    const dbz = s.maxDbzHere;
+    return { ...base, status: "live", reason: f.reason, frameTime: f.frameTime, dbz, raining: dbz !== null && dbz >= RAIN_DBZ, heavy: dbz !== null && dbz >= HEAVY_DBZ, nearestKm: s.nearestKm };
   }
-  const s = sampleTile(png, t.px, t.py, t.kmPerPx);
-  const dbz = s.maxDbzHere;
-  const reason = status === "live" ? f.reason : f.status === "live" ? "No radar covers this place. Using RainViewer's global rain map: a rough satellite-based estimate that can miss short showers." : f.reason;
+  const sat = await h63Now(p, nowSec);
+  const why = f.status === "live" ? "No radar covers this place." : f.reason.split(" Using ")[0];
+  if (sat.status !== "satellite") return { ...base, status: "off", reason: `${why} ${sat.reason}`.trim(), frameTime: sat.frameTime };
   return {
     ...base,
-    status,
-    reason,
-    credit: status === "live" ? RADAR_CREDIT : SATELLITE_CREDIT,
-    frameTime: f.frameTime,
-    dbz,
-    raining: dbz !== null && dbz >= RAIN_DBZ,
-    heavy: dbz !== null && dbz >= HEAVY_DBZ,
-    nearestKm: s.nearestKm,
+    status: "satellite",
+    reason: `${why} Using EUMETSAT's satellite rain rate (H SAF H63, every 15 minutes): a rough estimate, about 4 km, that can miss short showers.`.trim(),
+    credit: SAT_CREDIT,
+    frameTime: sat.frameTime,
+    dbz: null,
+    raining: sat.raining,
+    heavy: sat.heavy,
+    nearestKm: sat.nearestKm,
   };
 }

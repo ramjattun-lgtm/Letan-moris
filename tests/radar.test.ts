@@ -40,16 +40,28 @@ describe("Mauritius radar (RainViewer Universal Blue)", () => {
     expect(dry.nearestDbz).toBeGreaterThanOrEqual(RAIN_DBZ);
   });
 
-  it("Rodrigues has no radar: it can only get the satellite estimate", async () => {
-    const t = tileOf(-19.6833, 63.4167);
-    const sat = { status: "satellite" as const, reason: "x", frameTime: 1, png: tile([]), tx: 84, ty: 71, tileUrl: () => "u" };
-    vi.stubGlobal("fetch", async () => new Response(new Uint8Array(PNG.sync.write(Object.assign(new PNG({ width: 256, height: 256 }), { data: Buffer.from(tile([{ x: t.px, y: t.py, r: 2, rgba: BLUE_25 }]).data) })))));
-    const r = await radarNow(getLocality("port-mathurin")!, undefined, sat);
+  it("Rodrigues has no radar: it gets EUMETSAT's satellite rain rate (H63)", async () => {
+    const off = { status: "satellite" as const, reason: "The Mauritius radar has not sent data to RainViewer since 1 August 2025. Using x", frameTime: 1, png: tile([]), tx: 84, ty: 71 };
+    const now = Date.UTC(2026, 10, 29, 19, 0) / 1000;
+    vi.stubGlobal("fetch", async (url: string) => {
+      if (url.includes("GetCapabilities")) return new Response(`<Layer><Name>h63</Name><Dimension name="time" default="current">2022-12-09T08:00:00.000Z/2026-11-29T18:45:00.000Z/PT15M</Dimension></Layer>`);
+      if (url.includes("GetMap")) {
+        const png = new PNG({ width: 41, height: 41 });
+        for (let y = 18; y <= 22; y++) for (let x = 18; x <= 22; x++) png.data.set([96, 194, 191, 255], (y * 41 + x) * 4); // 5 mm/h band
+        return new Response(new Uint8Array(PNG.sync.write(png)), { headers: { "content-type": "image/png" } });
+      }
+      return new Response("", { status: 404 });
+    });
+    const r = await radarNow(getLocality("port-mathurin")!, now, off);
     vi.unstubAllGlobals();
     expect(r.status).toBe("satellite");
     expect(r.raining).toBe(true);
-    expect(r.credit).toBe("Satellite rain estimate, via RainViewer");
+    expect(r.heavy).toBe(false);
+    expect(r.credit).toBe("Satellite rain rate: EUMETSAT H SAF (H63)");
+    expect(r.reason).toContain("Using EUMETSAT's satellite rain rate (H SAF H63, every 15 minutes)");
+    expect(r.frameTime).toBe(Date.UTC(2026, 10, 29, 18, 45) / 1000);
   });
+
 
   it("radar rain wins; a live dry radar overrides the model; reports still count", () => {
     const live = { status: "live" as const, raining: true, heavy: false };
@@ -141,5 +153,23 @@ describe("High chance, tiny amounts (screenshot 29 Nov 13:23: 100% with 0.1–0.
     expect(nextHoursHeadline(hours as never)).toBe("Drizzle or light on-and-off rain likely now (up to 100%), but only small amounts (<1 mm over 6 hours).");
     const one = [h("Now", 40, 0.2), h("14:00", 10, 0), h("15:00", 5, 0), h("16:00", 5, 0), h("17:00", 5, 0), h("18:00", 5, 0)];
     expect(nextHoursHeadline(one as never)).toBe("A shower is possible now (40%). Mostly dry otherwise.");
+  });
+});
+
+import { h63Rate, sampleH63 } from "@/lib/weather/providers/eumetsat.provider";
+describe("EUMETSAT H63 colour key", () => {
+  it("reads the legend colours as rain rates", () => {
+    expect(h63Rate(0, 0, 0, 0)).toBeNull();
+    expect(h63Rate(227, 244, 192, 255)).toBe(0.5);
+    expect(h63Rate(65, 183, 196, 255)).toBe(7.5);
+    expect(h63Rate(12, 44, 133, 255)).toBe(50);
+  });
+  it("finds rain at the place and the nearest rain around it", () => {
+    const png = { width: 41, height: 41, data: new Uint8Array(41 * 41 * 4) };
+    png.data.set([29, 145, 191, 255], (20 * 41 + 30) * 4); // 15 mm/h, 10 px east
+    const s = sampleH63(png, (0.4 * 111) / 41);
+    expect(s.rate).toBeNull();
+    expect(s.nearestKm).toBeGreaterThan(10);
+    expect(s.nearestKm).toBeLessThan(11.5);
   });
 });

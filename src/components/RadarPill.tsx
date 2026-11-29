@@ -34,8 +34,8 @@ export function RadarPill({ radar, offText, outsideText }: { radar: RadarState |
       {why && radar && (
         <p className="mt-1 text-[11px] text-muted dark:text-slate-400">
           {tr(radar.reason)}{" "}
-          <a href="https://www.rainviewer.com" target="_blank" rel="noopener noreferrer" className="underline">
-            {tr(live ? "Radar: MMS Trou aux Cerfs, via RainViewer" : "Weather data by RainViewer")}
+          <a href={sat ? "https://view.eumetsat.int" : "https://www.rainviewer.com"} target="_blank" rel="noopener noreferrer" className="underline">
+            {tr(live ? "Radar: MMS Trou aux Cerfs, via RainViewer" : sat ? "Satellite rain rate: EUMETSAT H SAF (H63)" : "Weather data by RainViewer")}
           </a>
         </p>
       )}

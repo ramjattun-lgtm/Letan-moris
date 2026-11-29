@@ -50,3 +50,10 @@ Candidates evaluated for later: Open-Meteo ensemble API (confidence), ECMWF open
 - EUMETSAT MTG Lightning Imager (EUMETView WMS layer `mtg_fd:li_afa`, 5-minute steps): works over Madagascar, but over 14 days it saw lightning east of 56°E in 0 of 112 snapshots (52–56°E: 6; 48–52°E: 20). Its view ends just west of Mauritius (57.5°E), so it is not used. Re-check with the "Lightning check" workflow if coverage changes.
 - Blitzortung: no public API; data only for station operators; "not intended for protection of life and property". Not used.
 - What the app uses instead: forecast thunderstorms (Open-Meteo weather code 95+) in the next 6 hours on the "⚡ Thunder" map layer and as area phone alerts (2 storm hours or more, once per area per 6 hours), and "Thunder heard" community reports (2 phones within 5 km in the last hour → one alert per area per 3 hours).
+
+## EUMETSAT EUMETView (public WMS, no key) — from 29 Nov 2026
+- Meteosat IODC (45.5°E) every 15 minutes: infrared clouds `msg_iodc:ir108` on the map's "☁️ Satellite" layer.
+- H SAF H63 satellite rain rate `msg_iodc:h63` (GEO/IR with LEO/MW, every 15 min, ~4 km): the map's rain overlay, and the blue "Satellite estimate" for "Now" when the Mauritius radar is down (replaces RainViewer's undocumented map there). Colour key read from the layer's legend: bands from 0.1 to 50+ mm/h; raining = 0.5 mm/h+, heavy = 7.5 mm/h+. Older than 75 minutes = not used.
+- Sea temperature `eps:osisaf_avhrr_l3_sst` (OSI SAF, Metop AVHRR, twice a day) via GetFeatureInfo: the nearest pixel with quality level 3+ within ~20 km of the beach. Shown beside the model value on Beach & Sea.
+- ASCAT sea winds `eps:m01_ascat_wind` / `eps:m03_ascat_wind` (Metop-B/C): latest pass covering 50–66°E, 14–26°S, as a picture on the Cyclone page.
+- Not used: RDT thunderstorms (0° disc only), MTG lightning (stops west of Mauritius).

@@ -103,4 +103,9 @@ export const MFE: Record<string, string> = {
   "reported by 1 person nearby": "1 dimounn finn sinial pre isi",
   "in the latest model data": "dapre dernie done model",
   "Now (temperature: model estimate,": "Aster (tanperatir: estimasion model,",
+  "Sea winds measured by satellite": "Divan lor lamer mezire par satelit",
+  "Pass time": "Ler pasaz",
+  "Satellite image": "Imaz satelit",
+  "Sea temperature (satellite)": "Tanperatir lamer (satelit)",
+  "No recent satellite pass over our area.": "Pena pasaz satelit resan lor nou zonn.",
 };

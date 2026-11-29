@@ -10,7 +10,7 @@ import type { Island, MapPoint } from "@/lib/weather/types";
 import { compass } from "@/lib/weather/weather-codes";
 import { siteRisks } from "@/data/flood-sites";
 
-export type Layer = "rain" | "heavy" | "thunder" | "reports" | "rivers" | "temperature" | "wind" | "cloud";
+export type Layer = "rain" | "heavy" | "thunder" | "satellite" | "reports" | "rivers" | "temperature" | "wind" | "cloud";
 export interface ExtraMarker {
   lat: number;
   lon: number;
@@ -66,12 +66,14 @@ export function labelFor(layer: Layer, p: MapPoint): { text: string; color: stri
       return { text: p.windSpeed === null ? "—" : `${Math.round(p.windSpeed)} ${compass(p.windDirection)}`, color: (p.windSpeed ?? 0) >= 40 ? "#F2A541" : "#E7EEF2", dark: false };
     case "rivers":
       return { text: "", color: "#fff", dark: false };
+    case "satellite":
+      return { text: "", color: "transparent", dark: false };
     case "cloud":
       return { text: p.cloudCover === null ? "—" : `${p.cloudCover}%`, color: `rgba(90,110,125,${0.15 + ((p.cloudCover ?? 0) / 100) * 0.7})`, dark: (p.cloudCover ?? 0) >= 60 };
   }
 }
 
-export function WeatherMap({ island, points, layer, onSelect, extra = [] }: { island: Island; points: MapPoint[]; layer: Layer; onSelect: (id: string) => void; extra?: ExtraMarker[] }) {
+export function WeatherMap({ island, points, layer, onSelect, extra = [], satTimes = null }: { island: Island; points: MapPoint[]; layer: Layer; onSelect: (id: string) => void; extra?: ExtraMarker[]; satTimes?: { ir: string | null; rain: string | null } | null }) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<ML.Map | null>(null);
   const markers = useRef<ML.Marker[]>([]);
@@ -93,10 +95,31 @@ export function WeatherMap({ island, points, layer, onSelect, extra = [] }: { is
     map.current?.jumpTo({ center: v.center, zoom: v.zoom });
   }, [island]);
 
+  // Satellite layer: Meteosat infrared clouds + EUMETSAT H SAF rain rate, straight from EUMETView (© EUMETSAT).
+  useEffect(() => {
+    const m = map.current;
+    if (!m) return;
+    const apply = () => {
+      for (const id of ["sat-rain", "sat-ir"]) {
+        if (m.getLayer(id)) m.removeLayer(id);
+        if (m.getSource(id)) m.removeSource(id);
+      }
+      if (layer !== "satellite" || !satTimes) return;
+      const wms = (lyr: string, time: string | null) =>
+        `https://view.eumetsat.int/geoserver/wms?service=WMS&version=1.3.0&request=GetMap&layers=${lyr}&styles=&crs=EPSG:3857&bbox={bbox-epsg-3857}&width=256&height=256&format=image/png&transparent=true${time ? `&time=${time}` : ""}`;
+      m.addSource("sat-ir", { type: "raster", tiles: [wms("msg_iodc:ir108", satTimes.ir)], tileSize: 256, attribution: "© EUMETSAT" });
+      m.addLayer({ id: "sat-ir", type: "raster", source: "sat-ir", paint: { "raster-opacity": 0.55 } });
+      m.addSource("sat-rain", { type: "raster", tiles: [wms("msg_iodc:h63", satTimes.rain)], tileSize: 256, attribution: "© EUMETSAT H SAF" });
+      m.addLayer({ id: "sat-rain", type: "raster", source: "sat-rain", paint: { "raster-opacity": 0.85 } });
+    };
+    if (m.isStyleLoaded()) apply();
+    else m.once("load", apply);
+  }, [layer, satTimes]);
+
   useEffect(() => {
     if (!map.current) return;
     markers.current.forEach((m) => m.remove());
-    markers.current = points.map((p) => {
+    markers.current = (layer === "satellite" ? [] : points).map((p) => {
       const loc = getLocality(p.locationId);
       const l = labelFor(layer, p);
       const el = document.createElement("button");

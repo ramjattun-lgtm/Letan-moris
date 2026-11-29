@@ -36,6 +36,7 @@ export default function CyclonePage() {
   const api = useApi<Forecast>(ready ? `/api/forecast?loc=${DEFAULT_LOCATION[island]}` : null);
   const f = api.data;
   const tc = useApi<CycloneStatus>(ready ? "/api/cyclones" : null);
+  const ascat = useApi<{ pass: { layer: string; time: string; coverage: number } | null; image?: string; legend?: string }>(ready ? "/api/ascat" : null);
   const systems = tc.data?.systems ?? [];
   const nearest = systems[0];
   const myClosest = nearest?.closest?.[location.island] ?? null;
@@ -216,6 +217,26 @@ export default function CyclonePage() {
       )}
 
       <SeasonScorecard />
+
+      <section className="card mb-4" aria-labelledby="seawinds">
+        <h2 id="seawinds" className="text-lg font-bold">{tr("Sea winds measured by satellite")}</h2>
+        <p className="mt-1 text-sm text-muted dark:text-slate-400">
+          {tr("Wind over the sea measured from space by ASCAT on the Metop satellites, a few times a day in strips about 1,000 km wide. Around a cyclone it shows where the strongest winds really are. Colours follow the Beaufort scale; blank areas were not seen on this pass.")}
+        </p>
+        {ascat.data?.pass && ascat.data.image ? (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={ascat.data.image} alt={tr("Satellite sea-wind map around Mauritius, Réunion and Rodrigues")} className="mt-3 w-full rounded-2xl bg-mist" loading="lazy" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {ascat.data.legend && <img src={ascat.data.legend} alt={tr("Wind colour key, Beaufort scale")} className="mt-2 w-full max-w-md rounded bg-white p-1" loading="lazy" />}
+            <p className="mt-2 text-xs text-muted dark:text-slate-400">
+              {tr("Pass time")}: {formatUtcAsMU(ascat.data.pass.time)} ({tr(ago(ascat.data.pass.time))}) · {ascat.data.pass.layer.includes("m01") ? "Metop-B" : "Metop-C"} · © EUMETSAT
+            </p>
+          </>
+        ) : (
+          <p className="mt-3 text-sm text-muted">{tr(ascat.loading ? "Loading…" : "No recent satellite pass over our area.")}</p>
+        )}
+      </section>
 
       <section className="card mb-4" aria-labelledby="season">
         <h2 id="season" className="text-lg font-bold">{tr("Cyclone season")} {tr(SEASON.name)}</h2>
