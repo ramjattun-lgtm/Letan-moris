@@ -6,8 +6,9 @@ public repository). Times below are **Mauritius time (UTC+4)**; GitHub can start
 a few minutes late.
 
 ## Release window
-- Code changes are pushed **once a day at 19:00** (evening, after the day's main use), unless an
-  urgent fix is needed. Work done during the day stays as local commits until then.
+- Code changes are pushed **as soon as they are tested** (owner's instruction, 29 Nov 2026:
+  "Deploy my changes immediately unless asked otherwise"). The owner can ask to hold a change.
+  (Until 29 Nov 2026 changes were batched at 19:00.)
 - Before every push: `npx vitest run`, `npm run build`, and phone-size screenshots of changed screens.
 - After every push: check the deployment status
   (`gh api repos/ramjattun-lgtm/Letan-moris/commits/<sha>/statuses`) — it must say *success*.
@@ -25,7 +26,7 @@ a few minutes late.
 | Reservoir rain history | 4 Jan, 01:41 | Yes |
 | Rain timing history | 5 Jan, 02:53 | Yes |
 
-Data jobs that commit (accuracy, history) deploy outside the 19:00 window. They only change data
+Data jobs that commit (accuracy, history) deploy on their own schedule. They only change data
 files, which are checked by the tests in the next code release. To pause all automatic deploys,
 in Vercel › Settings › Git turn off automatic deployments (re-enable afterwards).
 
