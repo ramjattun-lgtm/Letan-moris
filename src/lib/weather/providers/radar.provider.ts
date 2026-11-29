@@ -123,14 +123,31 @@ async function getTile(url: string) {
   return PNG.sync.read(Buffer.from(await res.arrayBuffer()));
 }
 
-/** Freshest time we can find for the FIMP radar itself (null if RainViewer does not say). */
-async function stationTime(): Promise<number | null> {
+/**
+ * When did the Mauritius radar (FIMP) last send a scan to RainViewer? From its products list.
+ * Checked 29 Nov 2026: the last scan was on 1 Aug 2025, and RainViewer's coverage map shows no radar
+ * over Mauritius — so the rain on RainViewer's map here does NOT come from the Trou aux Cerfs radar.
+ */
+export async function stationLastScan(): Promise<number | null> {
   try {
-    const res = await fetch(`https://data.rainviewer.com/images/${RADAR_ID}/0_source.png`, { method: "HEAD", next: { revalidate: 300 }, signal: AbortSignal.timeout(5000) });
-    const lm = res.ok ? res.headers.get("last-modified") : null;
-    return lm ? Math.floor(Date.parse(lm) / 1000) : null;
+    const res = await fetch(`https://data.rainviewer.com/images/${RADAR_ID}/0_products.json`, { next: { revalidate: 300 }, signal: AbortSignal.timeout(6000) });
+    if (!res.ok) return null;
+    const j = (await res.json()) as { products?: { scans?: { timestamp?: number }[] }[] };
+    const ts = (j.products ?? []).flatMap((p) => p.scans ?? []).map((s) => s.timestamp ?? 0);
+    return ts.length ? Math.max(...ts) : null;
   } catch {
     return null;
+  }
+}
+
+/** Does RainViewer's radar coverage map include this point? */
+async function covered(p: { lat: number; lon: number }): Promise<boolean> {
+  const t = tileOf(p.lat, p.lon);
+  try {
+    const png = await getTile(`https://tilecache.rainviewer.com/v2/coverage/0/256/${Z}/${t.tx}/${t.ty}/0/0_0.png`);
+    return png.data[(t.py * png.width + t.px) * 4 + 3] >= 8;
+  } catch {
+    return false;
   }
 }
 
@@ -145,8 +162,8 @@ export interface RadarFrame {
 
 /**
  * The latest Mauritius radar picture (one zoom-7 tile covers the whole island). "live" only when the frame is
- * under 30 minutes old AND the Mauritius radar is proven to be sending data (echoes near Trou aux Cerfs in the
- * last 2 hours, or a recent station image). Otherwise "off": callers must then ignore the radar.
+ * under 30 minutes old, the Mauritius radar itself sent a scan in the last 30 minutes, and RainViewer shows
+ * radar coverage over Mauritius. Otherwise "off": callers must then ignore the radar.
  */
 export async function latestRadar(nowSec = Math.floor(Date.now() / 1000)): Promise<RadarFrame> {
   const site = tileOf(RADAR_SITE.lat, RADAR_SITE.lon);
@@ -159,17 +176,17 @@ export async function latestRadar(nowSec = Math.floor(Date.now() / 1000)): Promi
     if (!maps.host || !frames.length) return off("No radar frames available.");
     const latest = frames[0];
     if (nowSec - latest.time > 30 * 60) return off("Latest radar frame is more than 30 minutes old.", latest.time);
-    const url = (f: { path: string }) => `${maps.host}${f.path}/256/${Z}/${site.tx}/${site.ty}/${COLOR}/0_0.png`;
-    const sp = { px: site.px, py: site.py };
-    const png = await getTile(url(latest));
-    if (sampleTile(png, site.px, site.py, site.kmPerPx, sp).echoes > 0) return { status: "live", reason: "Radar echoes in the latest frame.", frameTime: latest.time, png, tx: site.tx, ty: site.ty };
-    const st = await stationTime();
-    if (st && nowSec - st <= 30 * 60) return { status: "live", reason: "Radar station image is recent.", frameTime: latest.time, png, tx: site.tx, ty: site.ty };
-    for (const f of frames.slice(1, 12)) {
-      if (sampleTile(await getTile(url(f)), site.px, site.py, site.kmPerPx, sp).echoes > 0)
-        return { status: "live", reason: "Radar echoes in the last 2 hours.", frameTime: latest.time, png, tx: site.tx, ty: site.ty };
+    // Rain shown on RainViewer's map is not proof: where there is no radar, it can come from other sources.
+    // "live" needs BOTH a recent scan from the Mauritius radar itself AND radar coverage at Mauritius.
+    const scan = await stationLastScan();
+    if (!scan) return off("Cannot read the Mauritius radar's scan list.", latest.time);
+    if (nowSec - scan > 30 * 60) {
+      const d = new Date(scan * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Indian/Mauritius" });
+      return off(`The Mauritius radar has not sent data to RainViewer since ${d}.`, latest.time);
     }
-    return off("Cannot confirm the Mauritius radar is sending data (no echoes in 2 hours).", latest.time);
+    if (!(await covered(RADAR_SITE))) return off("RainViewer shows no radar coverage over Mauritius.", latest.time);
+    const png = await getTile(`${maps.host}${latest.path}/256/${Z}/${site.tx}/${site.ty}/${COLOR}/0_0.png`);
+    return { status: "live", reason: "Mauritius radar scan is recent.", frameTime: latest.time, png, tx: site.tx, ty: site.ty };
   } catch (e) {
     return off(`Radar not available: ${(e as Error).message}`);
   }

@@ -38,7 +38,8 @@ Candidates evaluated for later: Open-Meteo ensemble API (confidence), ECMWF open
 - Used only for the "Now" slot of "Rain in the next 6 hours": is it raining at this place right now?
 - Free Weather Maps API (personal, educational and small community use; no key). Credit "Weather data by RainViewer" is always shown on the card.
 - Limits of the free tier since Jan 2026: zoom 7 (about 1.1 km per pixel), Universal Blue colours only, no radar forecast.
-- "Radar live" (green dot) only when the latest frame is under 30 minutes old AND the Mauritius radar is proven to be sending data (echoes near Trou aux Cerfs, or a recent station image). Otherwise "Radar not in use" (grey) and the app uses reports, then the model.
+- "Radar live" (green dot) only when the latest frame is under 30 minutes old AND the Mauritius radar (FIMP) itself sent a scan in the last 30 minutes AND RainViewer's coverage map covers Mauritius. Otherwise "Radar not in use" (grey) and the app uses reports, then the model.
+- Finding, 29 Nov 2026: FIMP's last scan on RainViewer is 1 Aug 2025 and the coverage map shows no radar over Mauritius, yet RainViewer's map shows rain here. That rain comes from another (non-radar) source, so it is NOT used. Rain on the map is never treated as proof that the radar is working.
 - Rodrigues: no radar; always reports and model.
 - Thresholds: 20 dBZ or more = rain; 40 dBZ or more = heavy rain. Never presented as official; MMS remains the only source of warnings.
 - Also used by River watch: rain on the live radar over a river's upper hills right now raises its level (30 dBZ or more → at least Moderate, 40 dBZ or more → High); it never lowers a level. River watch shows the same green/grey radar pill.

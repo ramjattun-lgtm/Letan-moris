@@ -95,3 +95,21 @@ describe("Radar in River watch and phone alerts", () => {
     expect(radarAlerts(null)).toEqual({});
   });
 });
+
+import { vi } from "vitest";
+import { latestRadar } from "@/lib/weather/providers/radar.provider";
+
+describe("Radar is only 'live' when the Mauritius radar itself is sending (29 Nov 2026 finding)", () => {
+  it("stays off when the radar's last scan is old, even if RainViewer's map shows rain", async () => {
+    const now = 1_795_942_915;
+    vi.stubGlobal("fetch", async (url: string) => {
+      if (url.includes("weather-maps.json")) return new Response(JSON.stringify({ host: "https://tilecache.rainviewer.com", radar: { past: [{ time: now - 115, path: "/v2/radar/x" }] } }));
+      if (url.includes("0_products.json")) return new Response(JSON.stringify({ products: [{ scans: [{ timestamp: 1_754_069_460 }] }] }));
+      return new Response("", { status: 404 });
+    });
+    const f = await latestRadar(now);
+    vi.unstubAllGlobals();
+    expect(f.status).toBe("off");
+    expect(f.reason).toBe("The Mauritius radar has not sent data to RainViewer since 1 August 2025.");
+  });
+});
