@@ -1,0 +1,47 @@
+import { describe, expect, it } from "vitest";
+import { normaliseMapPoint } from "@/lib/weather/providers/open-meteo.provider";
+import { hazardAlerts, thunderForecastAlerts } from "@/lib/community/area-alerts";
+import { isValidKind, KINDS, type Report } from "@/lib/community/lapli";
+import { labelFor } from "@/components/WeatherMap";
+
+// TEST DATA ONLY.
+const hours = (codes: number[]) => ({
+  hourly: {
+    time: codes.map((_, i) => `2026-11-29T${String(13 + i).padStart(2, "0")}:00`),
+    precipitation_probability: codes.map(() => 50),
+    precipitation: codes.map(() => 1),
+    weather_code: codes,
+  },
+  current: {},
+});
+
+describe("Thunder and lightning", () => {
+  it("map points carry forecast thunderstorms in the next 6 hours", () => {
+    const p = normaliseMapPoint("curepipe", hours([3, 61, 95, 95, 80, 3, 95]), "2026-11-29T13:20");
+    expect(p.thunder).toEqual({ at: "15:00", hours: 2 }); // the 7th hour (19:00) is outside the 6-hour window
+    expect(normaliseMapPoint("x", hours([3, 61, 80, 3, 3, 3]), "2026-11-29T13:20").thunder).toBeNull();
+    expect(labelFor("thunder", p).text).toBe("⚡ 15:00");
+  });
+
+  it("forecast thunder alerts need 2+ storm hours, once per area per 6 hours", () => {
+    const a = thunderForecastAlerts([{ key: "plateau", thunder: { at: "15:00", hours: 3 } }, { key: "north", thunder: { at: "16:00", hours: 1 } }, { key: "west", thunder: null }], "2026-11-29T13:20");
+    expect(Object.keys(a)).toEqual(["plateau"]);
+    expect(a.plateau[0].key).toBe("thunder-fc-plateau-2026-11-29-2");
+    expect(a.plateau[0].title).toBe("⚡ Thunderstorms possible from about 15:00: Central Plateau");
+    expect(a.plateau[0].body).toContain("Forecast, not an official warning.");
+  });
+
+  it("'Thunder heard' is a report people can send; 2 phones within 5 km in the last hour alert the area", () => {
+    expect(isValidKind("thunder")).toBe(true);
+    expect(KINDS.find((k) => k.id === "thunder")?.kreol).toBe("Mo tann loraz");
+    const now = 1_800_000_000;
+    const r = (id: string, dev: string, loc: string, min: number): Report => ({ id, dev, loc, kind: "thunder", time: now - min * 60 }) as Report;
+    const two = hazardAlerts([r("a", "p1", "curepipe", 5), r("b", "p2", "vacoas-phoenix", 12)], now);
+    const all = Object.values(two).flat();
+    expect(all).toHaveLength(1);
+    expect(all[0].title).toMatch(/^⚡ Thunder heard near /);
+    expect(all[0].body).toContain("wait 30 minutes after the last rumble");
+    expect(Object.values(hazardAlerts([r("a", "p1", "curepipe", 5)], now)).flat()).toHaveLength(0); // one phone is not enough
+    expect(Object.values(hazardAlerts([r("a", "p1", "curepipe", 70), r("b", "p2", "vacoas-phoenix", 75)], now)).flat()).toHaveLength(0); // over an hour old
+  });
+});

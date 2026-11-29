@@ -14,7 +14,7 @@ export const WINDOW_MIN = 180;
 export const DEVICE_COOLDOWN_MIN = 10;
 
 export type RainKind = "light" | "heavy" | "flooding" | "stopped";
-export type HazardKind = "river" | "tree" | "sea";
+export type HazardKind = "river" | "tree" | "sea" | "thunder";
 export type ReportKind = RainKind | HazardKind;
 export const KINDS: { id: ReportKind; kreol: string; english: string; hazard?: true }[] = [
   { id: "light", kreol: "Ti lapli", english: "Light rain" },
@@ -24,6 +24,7 @@ export const KINDS: { id: ReportKind; kreol: string; english: string; hazard?: t
   { id: "river", kreol: "Larivier pe monte", english: "River rising", hazard: true },
   { id: "tree", kreol: "Pie dibwa tombe", english: "Fallen tree", hazard: true },
   { id: "sea", kreol: "Lamer move", english: "Rough sea", hazard: true },
+  { id: "thunder", kreol: "Mo tann loraz", english: "Thunder heard", hazard: true },
 ];
 
 export interface Report {
@@ -36,7 +37,7 @@ export interface Report {
 }
 
 const RAIN = new Set<ReportKind>(["light", "heavy", "flooding", "stopped"]);
-const VALID = new Set<ReportKind>(["light", "heavy", "flooding", "stopped", "river", "tree", "sea"]);
+const VALID = new Set<ReportKind>(["light", "heavy", "flooding", "stopped", "river", "tree", "sea", "thunder"]);
 export const isValidKind = (k: unknown): k is ReportKind => VALID.has(k as ReportKind);
 export const isHazard = (k: ReportKind) => !RAIN.has(k);
 

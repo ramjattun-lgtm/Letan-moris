@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
 import { getRainHistory } from "@/lib/weather/providers/open-meteo.provider";
-import { ALERT_AREAS, ALERT_FOOTER, areaTopic, hazardAlerts, quakeAlert, radarAlerts, rainAlert, riverAlerts, type AreaAlert } from "@/lib/community/area-alerts";
+import { ALERT_AREAS, ALERT_FOOTER, areaTopic, hazardAlerts, quakeAlert, radarAlerts, rainAlert, riverAlerts, thunderForecastAlerts, type AreaAlert } from "@/lib/community/area-alerts";
 import { getJson } from "@/lib/weather/providers/open-meteo.provider";
 import { notableQuakes, type Quake, type UsgsFeature } from "@/lib/weather/intelligence/quake.service";
 import { NTFY_BASE, parseReports, TOPIC, type Report } from "@/lib/community/lapli";
 import { dbEnabled, recentReports } from "@/lib/community/db.server";
 import { getRiverWatch } from "@/lib/weather/intelligence/river-watch.server";
 import { latestRadar } from "@/lib/weather/providers/radar.provider";
+import { getProvider } from "@/lib/weather/services/provider-selection.service";
 
 export const dynamic = "force-dynamic";
 
@@ -33,19 +34,23 @@ async function quakes(): Promise<Quake[]> {
 /** Alerts to send now for each area. Read by the "Area alerts" GitHub job, which posts them to ntfy. */
 export async function GET() {
   const frame = await latestRadar().catch(() => null);
-  const [history, reports, qs, rivers] = await Promise.all([
+  const [history, reports, qs, rivers, stormPts] = await Promise.all([
     getRainHistory(ALERT_AREAS.map((a) => ({ id: a.key, lat: a.lat, lon: a.lon }))).catch(() => []),
     communityReports(),
     quakes(),
     Promise.all([getRiverWatch("mauritius", frame), getRiverWatch("rodrigues")]).then((x) => x.flat()).catch(() => []),
+    (getProvider("map").getMapPoints?.(ALERT_AREAS.map((a) => ({ id: a.key, lat: a.lat, lon: a.lon }))) ?? Promise.resolve([]))
+      .then((pts) => pts.map((p) => ({ key: p.locationId, thunder: p.thunder })))
+      .catch(() => []),
   ]);
   const hazards = hazardAlerts(reports);
   const riverByArea = riverAlerts(rivers);
   const radarByArea = radarAlerts(frame);
+  const thunderByArea = thunderForecastAlerts(stormPts);
   const areas = ALERT_AREAS.map((a) => {
     const h = history.find((x) => x.id === a.key);
     const rain = h ? rainAlert(a.key, h.hours) : null;
-    const alerts: AreaAlert[] = [...qs.map((q) => quakeAlert(q, a.key)), ...(rain ? [rain] : []), ...(radarByArea[a.key] ?? []), ...(riverByArea[a.key] ?? []), ...(hazards[a.key] ?? [])];
+    const alerts: AreaAlert[] = [...qs.map((q) => quakeAlert(q, a.key)), ...(rain ? [rain] : []), ...(radarByArea[a.key] ?? []), ...(thunderByArea[a.key] ?? []), ...(riverByArea[a.key] ?? []), ...(hazards[a.key] ?? [])];
     return { key: a.key, name: a.name, topic: areaTopic(a.key), alerts };
   });
   return NextResponse.json({ generatedAt: new Date().toISOString(), footer: ALERT_FOOTER, rainDataOk: history.length > 0, radar: { status: frame?.status ?? "off", frameTime: frame?.frameTime ?? null, reason: frame?.reason ?? "" }, areas }, { headers: { "Cache-Control": "no-store" } });

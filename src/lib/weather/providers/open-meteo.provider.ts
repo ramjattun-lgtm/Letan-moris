@@ -178,8 +178,12 @@ export function normaliseMapPoint(locationId: string, raw: Raw, now: string = no
   const rain = arr(h, "precipitation").slice(i0, i0 + 3).map(num);
   const validProbs = probs.filter((x): x is number => x !== null);
   const validRain = rain.filter((x): x is number => x !== null);
+  const codes = arr(h, "weather_code").slice(i0, i0 + 6).map(num);
+  const stormIdx = codes.map((c, k) => ((c ?? 0) >= 95 ? k : -1)).filter((k) => k >= 0);
+  const thunder = codes.length ? (stormIdx.length ? { at: times[i0 + stormIdx[0]].slice(11, 16), hours: stormIdx.length } : null) : undefined;
   return {
     locationId,
+    thunder,
     rainProbNext3h: validProbs.length ? Math.max(...validProbs) : null,
     rainNext3h: validRain.length ? Math.round(validRain.reduce((a, b) => a + b, 0) * 10) / 10 : null,
     temperature: num(c.temperature_2m),
@@ -260,9 +264,9 @@ export const openMeteoProvider: WeatherProvider = {
       latitude: locs.map((l) => r4(l.lat)).join(","),
       longitude: locs.map((l) => r4(l.lon)).join(","),
       current: "temperature_2m,cloud_cover,wind_speed_10m,wind_direction_10m",
-      hourly: "precipitation_probability,precipitation",
+      hourly: "precipitation_probability,precipitation,weather_code",
       timezone: TZ,
-      forecast_days: "1",
+      forecast_days: "2",
       wind_speed_unit: "kmh",
     });
     const raw = await getJson(`${FORECAST_URL}?${p}`, MAP_TTL);

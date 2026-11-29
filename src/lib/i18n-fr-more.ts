@@ -122,4 +122,7 @@ export const FR_MORE: Record<string, string> = {
   "Radar not in use · reports and forecast": "Radar non utilisé · signalements et prévision",
   "No radar here · reports and forecast": "Pas de radar ici · signalements et prévision",
   "Rain map not available for this place.": "Carte de pluie indisponible pour cet endroit.",
+  "⚡ Thunder": "⚡ Orage",
+  "Thunder heard": "Tonnerre entendu",
+  "⚡ + time: thunderstorms in the forecast within the next 6 hours, from that time (orange = 2 hours or more). Red ⚡ markers: thunder heard by people in the last hour. Live lightning detection is not available for Mauritius or Rodrigues: EUMETSAT's satellite lightning sensor stops just west of Mauritius, and there is no public lightning network here. If you hear thunder, go indoors and wait 30 minutes after the last rumble. Not an official warning.": "⚡ + heure : orages prévus dans les 6 prochaines heures, à partir de cette heure (orange = 2 heures ou plus). Marqueurs ⚡ rouges : tonnerre entendu par des personnes dans la dernière heure. La détection de la foudre en direct n'est pas disponible pour Maurice ni Rodrigues : le capteur de foudre satellite d'EUMETSAT s'arrête juste à l'ouest de Maurice, et il n'existe pas de réseau public de détection ici. Si vous entendez le tonnerre, rentrez et attendez 30 minutes après le dernier grondement. Pas un avis officiel.",
 };

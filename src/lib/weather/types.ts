@@ -115,4 +115,6 @@ export interface MapPoint {
   /** Community report summary (map "Rain reports" layer). */
   report?: { kind: "light" | "heavy" | "flooding" | "stopped"; minutesAgo: number; count: number };
   rainRiskText?: string;
+  /** Forecast thunderstorm (weather code 95+) in the next 6 hours: first hour "HH:00" and number of hours. */
+  thunder?: { at: string; hours: number } | null;
 }

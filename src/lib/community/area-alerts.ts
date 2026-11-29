@@ -53,6 +53,20 @@ export function hazardAlerts(reports: Report[], nowSec = Math.floor(Date.now() /
   const out: Record<string, AreaAlert[]> = {};
   for (const h of summariseHazards(reports, nowSec)) {
     if (!h.corroborated) continue;
+    if (h.kind === "thunder") {
+      if (h.minutesAgo > 60) continue; // thunder is only news for an hour
+      const now = nowMU();
+      const area = climateKeyFor(h.loc);
+      if ((out[area] ?? []).some((a) => a.key.startsWith("thunder-heard-"))) continue; // one per area
+      (out[area] ??= []).push({
+        key: `thunder-heard-${area}-${now.slice(0, 10)}-${Math.floor(Number(now.slice(11, 13)) / 3)}`,
+        priority: 4,
+        title: `⚡ Thunder heard near ${h.loc.name}`,
+        body: `${h.reporters} people heard thunder near ${h.loc.name} in the last ${Math.max(10, h.minutesAgo)} minutes. If you can hear thunder, you are close enough to be struck by lightning: go indoors, stay off beaches, the sea and open ground, and wait 30 minutes after the last rumble. Community reports, not checked by anyone.`,
+        loc: h.loc.id,
+      });
+      continue;
+    }
     const area = climateKeyFor(h.loc);
     const k = KINDS.find((x) => x.id === h.kind)!;
     (out[area] ??= []).push({
@@ -116,6 +130,31 @@ export function radarAlerts(frame: RadarFrame | null, now = nowMU()): Record<str
         priority: 4,
         title: `Heavy rain on the radar now: ${a.name}`,
         body: `The Mauritius radar shows heavy rain over the ${a.name} area right now (radar image ${at}). Watch for water on roads and rivers rising fast. Radar estimate, not an official warning.`,
+      },
+    ];
+  }
+  return out;
+}
+
+type ThunderPoint = { key: string; thunder?: { at: string; hours: number } | null };
+
+/**
+ * Thunderstorms in the forecast for an area in the next 6 hours (2 storm hours or more, to avoid
+ * one-off model noise). One alert per area per 6-hour block. Forecast only: there is no live
+ * lightning detection for Mauritius or Rodrigues.
+ */
+export function thunderForecastAlerts(points: ThunderPoint[], now = nowMU()): Record<string, AreaAlert[]> {
+  const out: Record<string, AreaAlert[]> = {};
+  const block = Math.floor(Number(now.slice(11, 13)) / 6);
+  for (const p of points) {
+    if (!p.thunder || p.thunder.hours < 2) continue;
+    const name = areaName(p.key);
+    out[p.key] = [
+      {
+        key: `thunder-fc-${p.key}-${now.slice(0, 10)}-${block}`,
+        priority: 3,
+        title: `⚡ Thunderstorms possible from about ${p.thunder.at}: ${name}`,
+        body: `The forecast shows thunderstorms over the ${name} area from about ${p.thunder.at}, within the next 6 hours. If you hear thunder, go indoors and wait 30 minutes after the last rumble. Stay off beaches, the sea and open ground. Forecast, not an official warning.`,
       },
     ];
   }

@@ -10,7 +10,7 @@ import type { Island, MapPoint } from "@/lib/weather/types";
 import { compass } from "@/lib/weather/weather-codes";
 import { siteRisks } from "@/data/flood-sites";
 
-export type Layer = "rain" | "heavy" | "reports" | "rivers" | "temperature" | "wind" | "cloud";
+export type Layer = "rain" | "heavy" | "thunder" | "reports" | "rivers" | "temperature" | "wind" | "cloud";
 export interface ExtraMarker {
   lat: number;
   lon: number;
@@ -47,6 +47,11 @@ export function labelFor(layer: Layer, p: MapPoint): { text: string; color: stri
       const lvl = p.rainRisk ?? null;
       const color = lvl === "high" ? "#D9480F" : lvl === "moderate" ? "#F2A541" : lvl === "low" ? "#CFEDE6" : "#9FB2BF";
       return { text: lvl === "high" ? "High" : lvl === "moderate" ? "Moderate" : lvl === "low" ? "Low" : "—", color, dark: lvl === "high" };
+    }
+    case "thunder": {
+      const th = p.thunder;
+      if (th === undefined) return { text: "—", color: "#9FB2BF", dark: false };
+      return th ? { text: `⚡ ${th.at}`, color: th.hours >= 2 ? "#F2A541" : "#F7D774", dark: false } : { text: "—", color: "#E7EEF2", dark: false };
     }
     case "reports": {
       const r = p.report;

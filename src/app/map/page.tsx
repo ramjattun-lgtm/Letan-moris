@@ -34,6 +34,12 @@ const LAYERS: { id: Layer; label: string; legend: string }[] = [
       "Independent heavy-rain risk for the next 24 hours: Low, Moderate (amber) or High (red). Based on rain intensity per hour, 3- and 24-hour totals and how wet the ground already is. High = flash flooding possible in low-lying and flood-prone areas. Diamonds ◆ mark the flood-prone areas studied in the Land Drainage Master Plan, coloured by today's risk nearby. Not an MMS warning — always follow MMS heavy rain and torrential rain warnings. Models can miss sudden local downpours.",
   },
   {
+    id: "thunder",
+    label: "⚡ Thunder",
+    legend:
+      "⚡ + time: thunderstorms in the forecast within the next 6 hours, from that time (orange = 2 hours or more). Red ⚡ markers: thunder heard by people in the last hour. Live lightning detection is not available for Mauritius or Rodrigues: EUMETSAT's satellite lightning sensor stops just west of Mauritius, and there is no public lightning network here. If you hear thunder, go indoors and wait 30 minutes after the last rumble. Not an official warning.",
+  },
+  {
     id: "rivers",
     label: "Rivers",
     legend: "Rain over each river's upper catchment in the last 3 hours and next 3 hours: Low, Moderate (amber) or High (red). Rivers can rise quickly downstream even when it is dry there. Estimate, not river levels — see River watch for details.",
@@ -59,6 +65,16 @@ export default function MapPage() {
       const k = KINDS.find((x) => x.id === h.kind)!;
       return { lat: h.loc.lat, lon: h.loc.lon, text: `${k.english} · ${h.minutesAgo} min`, color: "#F2A541", dark: false, title: `${k.english} reported in ${h.loc.name}, ${h.minutesAgo} min ago${h.corroborated ? ` — ${h.reporters} people agree` : " — 1 report, unconfirmed"}` };
     });
+  const thunderMarkers: ExtraMarker[] = lapli.hazards
+    .filter((h) => h.loc.island === island && h.kind === "thunder" && h.minutesAgo <= 60)
+    .map((h) => ({
+      lat: h.loc.lat,
+      lon: h.loc.lon,
+      text: `⚡ heard · ${h.minutesAgo}′${h.reporters > 1 ? ` ×${h.reporters}` : ""}`,
+      color: "#D9480F",
+      dark: true,
+      title: `Thunder heard near ${h.loc.name}, ${h.minutesAgo} min ago${h.corroborated ? ` — ${h.reporters} people agree` : " — 1 report, unconfirmed"}`,
+    }));
   const pickedLoc = getLocality(picked);
   const riv = useApi<{ island: string; rivers: (RiverAssessment & { id: string; name: string; upstream: { lat: number; lon: number }[] })[] }>(ready && layer === "rivers" ? `/api/rivers?island=${island}` : null);
   const riverMarkers: ExtraMarker[] = useMemo(() =>
@@ -98,7 +114,7 @@ export default function MapPage() {
           {lapli.error && <p className="mt-2 text-sm text-muted">{tr("Community reports are unavailable right now.")}</p>}
         </>
       ) : api.data ? (
-        <WeatherMap island={island} points={api.data.points} layer={layer} onSelect={onSelect} />
+        <WeatherMap island={island} points={api.data.points} layer={layer} onSelect={onSelect} extra={layer === "thunder" ? thunderMarkers : []} />
       ) : (
         <Skeleton className="h-[60vh]" />
       )}

@@ -86,10 +86,10 @@ export function LapliButton() {
               ))}
             </div>
             <p className="mt-3 text-xs font-semibold text-muted dark:text-slate-400">{t("lapli.else")}</p>
-            <div className="mt-1 grid grid-cols-3 gap-2">
+            <div className="mt-1 grid grid-cols-2 gap-2">
               {KINDS.filter((k) => k.hazard).map((k) => (
-                <button key={k.id} type="button" disabled={busy} onClick={() => send(k.id)} className="min-h-14 rounded-2xl bg-coral/20 p-2 text-left text-sm font-bold">
-                  {tr(k.kreol)}
+                <button key={k.id} type="button" disabled={busy} onClick={() => send(k.id)} className={`min-h-14 rounded-2xl p-2 text-left text-sm font-bold ${k.id === "thunder" ? "bg-amber-300/40" : "bg-coral/20"}`}>
+                  {k.id === "thunder" ? "⚡ " : ""}{tr(k.kreol)}
                   <span className="block text-[11px] font-normal opacity-80">{tr(k.english)}</span>
                 </button>
               ))}

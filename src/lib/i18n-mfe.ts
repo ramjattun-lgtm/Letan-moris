@@ -82,4 +82,6 @@ export const MFE: Record<string, string> = {
   "Radar not in use · forecast only": "Radar pa pe servi · zis previzion",
   "Radar not in use · reports and forecast": "Radar pa pe servi · sinialman ek previzion",
   "No radar here · reports and forecast": "Pena radar isi · sinialman ek previzion",
+  "⚡ Thunder": "⚡ Loraz",
+  "Thunder heard": "Loraz finn tande",
 };
