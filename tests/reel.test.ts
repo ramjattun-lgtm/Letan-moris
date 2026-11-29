@@ -107,3 +107,13 @@ describe("Raining now (Triolet, 29 Nov 2026: raining while the hour showed 43%)"
     expect(rainNow({ currentMm: 0, nowSec: now, reports: [] })).toBeNull();
   });
 });
+
+describe("Thunder in reels", () => {
+  it("adds a ⚡ line for areas with 2+ storm hours, never the words warning/official", () => {
+    const s = snap();
+    const regions = s.sections[0].regions.map((r) => (r.key === "plateau" ? { ...r, thunder: { at: "15:00", hours: 3 } } : r.key === "north" ? { ...r, thunder: { at: "16:00", hours: 1 } } : r));
+    const lines = reelAlertLines(regions);
+    expect(lines).toEqual(["⚡ Thunderstorms possible in Central Plateau from about 15:00. If you hear thunder, go indoors and wait 30 minutes after the last rumble."]);
+    expect(lines.join(" ")).not.toMatch(/\bwarning\b|\bofficial\b/i);
+  });
+});

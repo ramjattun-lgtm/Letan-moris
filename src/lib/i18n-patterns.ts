@@ -141,6 +141,7 @@ export const PATTERNS: Pattern[] = [
   { re: r(`No dry spell of 2 hours or more between ${T} and 18:00\\.`), fr: "Pas de période sèche de 2 heures ou plus entre $1 et 18h00.", mfe: "Pena okenn moman sek 2 erdtan ouswa plis ant $1 ek 18:00." },
   { re: r(`No dry 2-hour window between ${T} and 18:00\\. Plan indoor alternatives\\.`), fr: "Pas de créneau sec de 2 heures entre $1 et 18h00. Prévoyez des alternatives à l'intérieur.", mfe: "Pena okenn moman sek 2 erdtan ant $1 ek 18:00. Prevwar zafer pou fer andan." },
   { re: r(`Rain is likely from about ${T}\\. Do outdoor tasks before then\\.`), fr: "Pluie probable vers $1. Faites vos tâches dehors avant.", mfe: "Lapli probab vers $1. Fer bann travay deor avan sa." },
+  { re: r(`reported by ${N} people nearby`), fr: "signalé par $1 personnes près d'ici", mfe: "$1 dimounn finn sinial pre isi" },
   // ——— Last 3 h / next 3 h ———
   { re: r(`Rain continues: about ${N} mm in the last 3 hours, and up to (\\S+)% chance in the next 3\\.`), fr: "La pluie continue : environ $1 mm ces 3 dernières heures, et jusqu'à $2 % de risque dans les 3 prochaines.", mfe: "Lapli pe kontinie: apepre $1 mm dan 3 dernie erdtan, ek ziska $2% risk dan 3 prosin." },
   { re: r(`Drying up: about ${N} mm fell in the last 3 hours, but the next 3 look mostly dry \\(up to (\\S+)%\\)\\.`), fr: "Ça se calme : environ $1 mm sont tombés ces 3 dernières heures, mais les 3 prochaines s'annoncent plutôt sèches (jusqu'à $2 %)." },

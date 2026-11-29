@@ -141,4 +141,10 @@ export const FR_MORE: Record<string, string> = {
   "Showers possible": "Averses possibles",
   "Tomorrow, for you": "Demain, pour vous",
   "Rain is likely now and at times later today.": "Pluie probable maintenant et par moments plus tard aujourd'hui.",
+  "Heavy rain now": "Forte pluie en ce moment",
+  "on the radar": "selon le radar",
+  "on the satellite estimate": "selon l'estimation satellite",
+  "reported by 1 person nearby": "signalé par 1 personne près d'ici",
+  "in the latest model data": "selon les dernières données du modèle",
+  "Now (temperature: model estimate,": "Maintenant (température : estimation du modèle,",
 };

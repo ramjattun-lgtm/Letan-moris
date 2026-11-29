@@ -97,4 +97,10 @@ export const MFE: Record<string, string> = {
   "Mostly dry, a shower possible": "Plito sek, kapav ena enn ti lavers",
   "Tomorrow, for you": "Demin, pou ou",
   "Rain is likely now and at times later today.": "Lapli probab aster ek de temps an temps pli tar zordi.",
+  "Heavy rain now": "Gro lapli aster",
+  "on the radar": "dapre radar",
+  "on the satellite estimate": "dapre estimasion satelit",
+  "reported by 1 person nearby": "1 dimounn finn sinial pre isi",
+  "in the latest model data": "dapre dernie done model",
+  "Now (temperature: model estimate,": "Aster (tanperatir: estimasion model,",
 };

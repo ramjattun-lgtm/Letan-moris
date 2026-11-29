@@ -1,10 +1,8 @@
 "use client";
 
 import type { Forecast } from "@/lib/weather/types";
-import { useEffect, useState } from "react";
-import { nextHours, nextHoursHeadline, rainNow, rainNowHeadline, type HourRain } from "@/lib/weather/intelligence/next-hours";
-import { fetchReports, type Report } from "@/lib/community/lapli";
-import { getLocality } from "@/data/localities";
+import { nextHours, nextHoursHeadline, rainNowHeadline, type HourRain } from "@/lib/weather/intelligence/next-hours";
+import { useRainNow } from "@/lib/client/useRainNow";
 import { useAppState } from "./AppState";
 import { trackRecord } from "./AccuracyCard";
 import { tr } from "@/lib/i18n";
@@ -23,40 +21,8 @@ export function NextSixHours({ f }: { f: Forecast }) {
   const { location, t } = useAppState();
   const hours = nextHours(f.hourly);
   const record = trackRecord(location);
-  const [reports, setReports] = useState<Report[]>([]);
-  const [radarFor, setRadarFor] = useState<{ loc: string; r: RadarView } | null>(null);
-  const radar = radarFor?.loc === location.id ? radarFor.r : null;
-  useEffect(() => {
-    let live = true;
-    const loc = location.id;
-    const load = () =>
-      fetch(`/api/radar-now?loc=${encodeURIComponent(location.id)}`, { cache: "no-store" })
-        .then((r) => r.json())
-        .then((j: RadarView) => live && setRadarFor({ loc, r: j }))
-        .catch(() => live && setRadarFor({ loc, r: { status: "off", reason: "Radar check failed.", raining: false, heavy: false, nearestKm: null, frameTime: null } }));
-    load();
-    const id = setInterval(load, 5 * 60 * 1000);
-    return () => {
-      live = false;
-      clearInterval(id);
-    };
-  }, [location.id]);
-  useEffect(() => {
-    let live = true;
-    const load = () => fetchReports().then((r) => live && setReports(r.reports)).catch(() => {});
-    load();
-    const id = setInterval(load, 5 * 60 * 1000);
-    return () => {
-      live = false;
-      clearInterval(id);
-    };
-  }, []);
+  const { now, radar } = useRainNow(f, location);
   if (!hours.length) return null;
-  const near = reports.flatMap((r) => {
-    const l = getLocality(r.loc);
-    return l ? [{ ...r, km: km(l, location) }] : [];
-  });
-  const now = rainNow({ currentMm: f.current.precipitation, reports: near, radar });
   const radarLive = radar?.status === "live";
   const wet = !!now || hours.some((h) => h.rain === "likely");
   return (
@@ -104,19 +70,4 @@ export function NextSixHours({ f }: { f: Forecast }) {
       </p>
     </section>
   );
-}
-
-function km(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
-  const r = (d: number) => (d * Math.PI) / 180;
-  const x = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lon - a.lon) / 2) ** 2;
-  return 6371 * 2 * Math.asin(Math.sqrt(x));
-}
-
-interface RadarView {
-  status: "live" | "satellite" | "off" | "outside";
-  reason: string;
-  raining: boolean;
-  heavy: boolean;
-  nearestKm: number | null;
-  frameTime: number | null;
 }

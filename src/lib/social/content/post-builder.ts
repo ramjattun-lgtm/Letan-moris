@@ -38,6 +38,8 @@ export interface RegionSummary {
   icon: IconKind;
   /** Independent heavy-rain risk for the next 24 hours from the time the post is made. */
   heavyRisk: RainRisk | null;
+  /** Forecast thunderstorms (weather code 95+) in this section: first hour and number of hours. */
+  thunder?: { at: string; hours: number } | null;
   phrase: string;
   confidence: Confidence;
 }
@@ -140,6 +142,10 @@ export function summariseRegion(
     uvMax: uv.length ? Math.max(...uv) : null,
     icon,
     heavyRisk: assessHeavyRain(f.hourly.map((h) => ({ time: h.time, mm: h.precipitation })), now).level,
+    thunder: (() => {
+      const st = hs.filter((h) => (h.weatherCode ?? 0) >= 95);
+      return st.length ? { at: hhmm(st[0].time), hours: st.length } : null;
+    })(),
     phrase: complete ? rainPhrase(maxRainProb, rainMm, windows, possibleWindows) : "forecast not available",
     confidence: decayWithLeadTime(base, daysAhead),
   };

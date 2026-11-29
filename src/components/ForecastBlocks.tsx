@@ -9,6 +9,8 @@ import type { Assessment, Verdict } from "@/lib/weather/intelligence/decision-en
 import { ConfidenceChip } from "./Status";
 import { WeatherIcon } from "./WeatherIcon";
 import { tr } from "@/lib/i18n";
+import { useAppState } from "./AppState";
+import { useRainNow } from "@/lib/client/useRainNow";
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
@@ -24,19 +26,24 @@ export function CurrentCard({ f }: { f: Forecast }) {
   const c = f.current;
   const today = f.daily[0];
   const nowHour = f.hourly.find((h) => h.time === hourStart(nowMU()));
-  const d = nowSky(c.weatherCode, nowHour ? { pct: nowHour.rainProbability, mm: nowHour.precipitation } : null, c.precipitation);
+  // Same "raining now?" answer as the 6-hour rain card (radar, satellite estimate, reports, model).
+  const { location } = useAppState();
+  const { now } = useRainNow(f, location);
+  const d = now ? { label: now.heavy ? "Heavy rain now" : "Raining now", icon: "rain" as const } : nowSky(c.weatherCode, nowHour ? { pct: nowHour.rainProbability, mm: nowHour.precipitation } : null, c.precipitation);
+  const source = !now ? null : now.source === "radar" ? "on the radar" : now.source === "satellite" ? "on the satellite estimate" : now.source === "reports" ? (now.reports === 1 ? "reported by 1 person nearby" : `reported by ${now.reports} people nearby`) : "in the latest model data";
   return (
     <section className="card relative overflow-hidden" aria-labelledby="now-title">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 id="now-title" className="label">
-            {tr("Now (model estimate,")} {tr(hhmm(c.time))})
+            {tr(now ? "Now (temperature: model estimate," : "Now (model estimate,")} {tr(hhmm(c.time))})
           </h2>
           <div className="mt-1 flex items-end gap-2">
             <span className="font-[family-name:var(--font-display)] text-6xl font-extrabold tracking-tight">{tr(fmt(c.temperature, "°", 0))}</span>
             <span className="mb-2 text-sm text-muted dark:text-slate-400">{tr("feels like")} {tr(fmt(c.feelsLike, "°C"))}</span>
           </div>
           <p className="text-lg font-semibold">{tr(d.label)}</p>
+          {source && <p className="text-xs font-semibold text-rain dark:text-rain-soft">☔ {tr(source)}</p>}
           {today && (
             <p className="text-sm text-muted dark:text-slate-400">
               {tr("Today")} {tr(fmt(today.tempMin, "°"))} / {tr(fmt(today.tempMax, "°"))}

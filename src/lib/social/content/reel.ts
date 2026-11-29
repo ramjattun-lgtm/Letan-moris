@@ -65,7 +65,7 @@ export interface ReelExtras {
   quakes?: Pick<Quake, "mag" | "place">[];
 }
 
-/** Our own alerts (never warnings): heavy-rain risk, River watch, strong earthquakes. At most 3 lines. */
+/** Our own alerts (never warnings): earthquakes, heavy-rain risk, thunder, River watch. At most 4 lines. */
 export function reelAlertLines(regions: RegionSummary[], extras: ReelExtras = {}): string[] {
   const lines: string[] = [];
   for (const q of extras.quakes ?? []) lines.push(`🌊 Strong earthquake M${q.mag} (${q.place}). Tsunami alerts come only from MMS: check MMS, radio and TV.`);
@@ -75,13 +75,19 @@ export function reelAlertLines(regions: RegionSummary[], extras: ReelExtras = {}
     const parts = [high.length ? `high in ${high.join(", ")}` : "", mod.length ? `moderate in ${mod.join(", ")}` : ""].filter(Boolean);
     lines.push(`🌧️ Heavy-rain risk, next 24 hours: ${parts.join("; ")}. Avoid flood-prone roads.`);
   }
+  // Thunder: 2 storm hours or more (same rule as the phone alerts).
+  const storms = regions.filter((r) => r.thunder && r.thunder.hours >= 2);
+  if (storms.length) {
+    const first = storms.map((r) => r.thunder!.at).sort()[0];
+    lines.push(`⚡ Thunderstorms possible in ${storms.map((r) => r.label).join(", ")} from about ${first}. If you hear thunder, go indoors and wait 30 minutes after the last rumble.`);
+  }
   const wet = (extras.rivers ?? []).filter((r) => r.level === "high" || r.level === "moderate");
   if (wet.length) {
     const names = wet.slice(0, 2).map((r) => r.name).join(" and ");
     const more = wet.length > 2 ? ` and ${wet.length - 2} more` : "";
     lines.push(`🏞️ River watch: rain over the hills feeding ${names}${more}. Rivers can rise fast downstream. Keep away from fords and river banks.`);
   }
-  return lines.slice(0, 3);
+  return lines.slice(0, 4);
 }
 
 export function activeOfficial(entries: Record<"mauritius" | "rodrigues", OfficialEntry>): OfficialNotice[] {
