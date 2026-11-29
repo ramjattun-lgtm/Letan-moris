@@ -1,0 +1,50 @@
+name: Satellite check
+# Manual diagnostic: which free real-time satellite layers cover Mauritius right now?
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: EUMETView layers (Meteosat IODC, H SAF, MTG)
+        run: |
+          curl -sS -m 120 "https://view.eumetsat.int/geoserver/ows?service=WMS&version=1.3.0&request=GetCapabilities" -o caps.xml
+          python3 - <<'PY'
+          import re
+          x=open('caps.xml',encoding='utf-8',errors='ignore').read()
+          L=re.findall(r'<Layer[^>]*>\s*<Name>([^<]+)</Name>\s*<Title>([^<]+)</Title>',x)
+          for n,t in L:
+              if re.search(r'(?i)iodc|hsaf|h60|h63|precip|rdt|convect|cloud|ir108|natural|airmass|sst|wind',n+t):
+                  i=x.find('<Name>'+n+'</Name>'); seg=x[i:i+5000]
+                  d=re.search(r'<Dimension name="time"[^>]*>([^<]{0,400})',seg)
+                  last=d.group(1).split(',')[-1][-60:] if d else '-'
+                  print(f"{n} | {t} | latest: {last}")
+          PY
+      - name: Does each candidate show anything over Mauritius now?
+        run: |
+          sudo apt-get install -y -qq python3-pil > /dev/null || true
+          python3 - <<'PY'
+          import re, urllib.request, io
+          from PIL import Image
+          x=open('caps.xml',encoding='utf-8',errors='ignore').read()
+          names=[n for n in re.findall(r'<Layer[^>]*>\s*<Name>([^<]+)</Name>',x) if re.search(r'(?i)iodc|hsaf|h60|h63',n)]
+          for n in names[:40]:
+              u=f"https://view.eumetsat.int/geoserver/wms?service=WMS&version=1.3.0&request=GetMap&layers={n}&styles=&crs=EPSG:4326&bbox=-21.5,56.5,-19,59&width=100&height=100&format=image/png&transparent=true"
+              try:
+                  im=Image.open(io.BytesIO(urllib.request.urlopen(u,timeout=60).read())).convert('RGBA')
+                  px=sum(1 for p in im.getdata() if p[3]>10); cols=len(set(im.getdata()))
+                  print(f"{n}: non-transparent {px}/10000, colours {cols}")
+              except Exception as e: print(n,'ERR',str(e)[:100])
+          PY
+      - name: NASA GIBS (no key) — precipitation and imagery layers
+        run: |
+          curl -sS -m 120 "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetCapabilities&VERSION=1.3.0" -o gibs.xml
+          python3 - <<'PY'
+          import re
+          x=open('gibs.xml',encoding='utf-8',errors='ignore').read()
+          for n in re.findall(r'<Name>([^<]+)</Name>',x):
+              if re.search(r'(?i)IMERG|Precipitation_Rate|GeoColor|Himawari|Meteosat|SST|Sea_Surface_Temp|AMSR',n): print(n)
+          PY
