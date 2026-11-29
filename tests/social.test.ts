@@ -9,6 +9,7 @@ import { fakeOpenMeteo, hoursOf } from "./fixtures";
 function forecasts(date: string, rain: Record<string, Record<number, [number, number]>> = {}) {
   const out: Record<string, Forecast> = {};
   for (const r of POST_REGIONS) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const raw = fakeOpenMeteo(date, rain[r.locId] ?? {}) as Record<string, any>;
     const time = hoursOf(date, 168);
     for (const k of Object.keys(raw.hourly)) if (k !== "time") raw.hourly[k] = time.map((_: string, j: number) => raw.hourly[k][j % 24]);

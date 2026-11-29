@@ -9,8 +9,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Site answer
-        run: curl -sS -L -m 60 "https://letanmoris.vercel.app/api/radar-now?loc=triolet" | head -c 2500 || true
+      - name: Site answers
+        run: |
+          for u in "radar-now?loc=triolet" "radar-now?loc=port-mathurin" "satellite" "sst?loc=flic-en-flac" "sst?loc=grand-baie" "ascat"; do
+            echo "== /api/$u"; curl -sS -L -m 90 "https://letanmoris.vercel.app/api/$u" | head -c 1500; echo
+          done
       - name: RainViewer frames
         run: |
           curl -sS -m 30 https://api.rainviewer.com/public/weather-maps.json -o maps.json
