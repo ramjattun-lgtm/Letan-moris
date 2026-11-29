@@ -79,3 +79,15 @@ jobs:
               d=re.search(r'<Dimension name="time"[^>]*>([^<]*)',seg).group(1)
               print(n, 'time format sample:', d[-120:])
           PY
+      - name: Save legend images
+        run: |
+          mkdir -p legends
+          W="https://view.eumetsat.int/geoserver/ows?service=WMS&version=1.3.0&request=GetLegendGraphic&format=image/png"
+          curl -sS -m 60 "$W&layer=msg_iodc:h63&style=msg_h60b_h63" -o legends/h63.png
+          curl -sS -m 60 "$W&layer=eps:m03_ascat_wind&style=metopa_beaufort" -o legends/ascat.png
+          curl -sS -m 60 "https://view.eumetsat.int/geoserver/wms?service=WMS&version=1.3.0&request=GetMap&layers=msg_iodc:h63&styles=&crs=EPSG:4326&bbox=-30,45,-10,70&width=500&height=400&format=image/png&transparent=true" -o legends/h63-sample.png
+          ls -la legends
+      - uses: actions/upload-artifact@v4
+        with:
+          name: legends
+          path: legends
