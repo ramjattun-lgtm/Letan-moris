@@ -1,7 +1,10 @@
 "use client";
 
 import type { Forecast } from "@/lib/weather/types";
-import { nextHours, nextHoursHeadline, type HourRain } from "@/lib/weather/intelligence/next-hours";
+import { useEffect, useState } from "react";
+import { nextHours, nextHoursHeadline, rainNow, rainNowHeadline, type HourRain } from "@/lib/weather/intelligence/next-hours";
+import { fetchReports, type Report } from "@/lib/community/lapli";
+import { getLocality } from "@/data/localities";
 import { useAppState } from "./AppState";
 import { trackRecord } from "./AccuracyCard";
 import { tr } from "@/lib/i18n";
@@ -19,27 +22,50 @@ export function NextSixHours({ f }: { f: Forecast }) {
   const { location, t } = useAppState();
   const hours = nextHours(f.hourly);
   const record = trackRecord(location);
+  const [reports, setReports] = useState<Report[]>([]);
+  useEffect(() => {
+    let live = true;
+    const load = () => fetchReports().then((r) => live && setReports(r.reports)).catch(() => {});
+    load();
+    const id = setInterval(load, 5 * 60 * 1000);
+    return () => {
+      live = false;
+      clearInterval(id);
+    };
+  }, []);
   if (!hours.length) return null;
-  const wet = hours.some((h) => h.rain === "likely");
+  const near = reports.flatMap((r) => {
+    const l = getLocality(r.loc);
+    return l ? [{ ...r, km: km(l, location) }] : [];
+  });
+  const now = rainNow({ currentMm: f.current.precipitation, reports: near });
+  const wet = !!now || hours.some((h) => h.rain === "likely");
   return (
     <section className={`card ${wet ? "ring-1 ring-rain/40" : ""}`} aria-labelledby="next6-title">
       <h2 id="next6-title" className="label">
         {t("next6.title")}
       </h2>
-      <p className="mt-1 font-semibold">{tr(nextHoursHeadline(hours, t))}</p>
+      {now && <p className="mt-1 font-bold text-rain dark:text-rain-soft">☔ {tr(rainNowHeadline(now, t))}</p>}
+      <p className={now ? "mt-0.5 text-sm" : "mt-1 font-semibold"}>{tr(now && !hours.slice(1).some((h) => h.rain !== "dry" && h.rain !== "unknown") ? t("next6.afterNowDry") : nextHoursHeadline(hours, t))}</p>
       <ol className="mt-3 grid grid-cols-6 gap-1.5" aria-label={tr("Chance of rain each hour")}>
-        {hours.map((h) => (
+        {hours.map((h, i) => {
+          const raining = i === 0 && !!now;
+          return (
           <li key={h.time} className="flex flex-col items-center gap-1 text-center">
             <div className="flex h-16 w-full items-end overflow-hidden rounded-xl bg-mist dark:bg-white/5" aria-hidden="true">
-              <div className={`w-full rounded-xl ${COLOUR[h.rain]}`} style={{ height: `${Math.max(8, h.pct ?? 0)}%` }} />
+              <div className={`w-full rounded-xl ${raining ? COLOUR.likely : COLOUR[h.rain]}`} style={{ height: `${raining ? 100 : Math.max(8, h.pct ?? 0)}%` }} />
             </div>
             <span className="text-[11px] font-semibold text-muted dark:text-slate-400">{tr(h.label === "Now" ? t("next6.now") : h.label)}</span>
-            <span className="text-xs font-bold text-rain dark:text-rain-soft">{tr(h.pct === null ? "—" : `${h.pct}%`)}</span>
-            <span className="text-[10px] text-muted dark:text-slate-400">{tr(h.mm === null ? "—" : h.mm >= 0.1 ? `${h.mm} mm` : t("next6.dryShort"))}</span>
-            <span className="sr-only">{tr(WORD[h.rain])}</span>
+            <span className="text-xs font-bold text-rain dark:text-rain-soft">{raining ? `☔ ${t("next6.raining")}` : tr(h.pct === null ? "—" : `${h.pct}%`)}</span>
+            <span className="text-[10px] text-muted dark:text-slate-400">{raining ? t(now.source === "reports" ? "next6.reported" : "next6.modelShort") : tr(h.mm === null ? "—" : h.mm >= 0.1 ? `${h.mm} mm` : t("next6.dryShort"))}</span>
+            <span className="sr-only">{tr(raining ? "Raining now" : WORD[h.rain])}</span>
           </li>
-        ))}
+          );
+        })}
       </ol>
+      <button type="button" onClick={() => window.dispatchEvent(new Event("lapli:open"))} className="mt-3 min-h-11 w-full rounded-xl border border-rain/30 px-3 py-2 text-sm font-semibold text-rain dark:text-rain-soft">
+        ☔ {t("next6.reportAsk")}
+      </button>
       <p className="mt-2 text-[11px] text-muted dark:text-slate-400">
         {record && (
           <>
@@ -50,4 +76,10 @@ export function NextSixHours({ f }: { f: Forecast }) {
       </p>
     </section>
   );
+}
+
+function km(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
+  const r = (d: number) => (d * Math.PI) / 180;
+  const x = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lon - a.lon) / 2) ** 2;
+  return 6371 * 2 * Math.asin(Math.sqrt(x));
 }

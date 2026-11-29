@@ -79,3 +79,31 @@ describe("Facebook reels", () => {
     expect(a.portlouis[0].body).toContain("not a river-level measurement");
   });
 });
+
+import { rainNow, rainNowHeadline } from "@/lib/weather/intelligence/next-hours";
+describe("Raining now (Triolet, 29 Nov 2026: raining while the hour showed 43%)", () => {
+  it("a report fades after 30 minutes when nobody says the rain stopped", () => {
+    expect(rainNow({ currentMm: 0, nowSec: 1_800_000_000, reports: [{ id: "a", kind: "light", time: 1_800_000_000 - 29 * 60, km: 1 }] })?.lastMin).toBe(29);
+    expect(rainNow({ currentMm: 0, nowSec: 1_800_000_000, reports: [{ id: "a", kind: "light", time: 1_800_000_000 - 31 * 60, km: 1 }] })).toBeNull();
+  });
+  const now = 1_800_000_000;
+  it("uses nearby reports from the last 45 minutes, counting phones once", () => {
+    const r = rainNow({ currentMm: 0, nowSec: now, reports: [
+      { id: "a", dev: "p1", kind: "light", time: now - 600, km: 1.2 },
+      { id: "b", dev: "p1", kind: "light", time: now - 300, km: 1.2 },
+      { id: "c", dev: "p2", kind: "heavy", time: now - 1200, km: 3.9 },
+      { id: "f", dev: "p5", kind: "heavy", time: now - 2000, km: 1 },
+      { id: "d", dev: "p3", kind: "light", time: now - 4000, km: 1 },
+      { id: "e", dev: "p4", kind: "light", time: now - 100, km: 9 },
+    ] });
+    expect(r).toEqual({ source: "reports", reports: 2, heavy: true, lastMin: 5 });
+    expect(rainNowHeadline(r!)).toBe("Heavy rain now nearby: reported by 2 people within 5 km, latest 5 min ago.");
+  });
+  it("a newer 'rain has stopped' report cancels older rain reports and the model", () => {
+    expect(rainNow({ currentMm: 0.4, nowSec: now, reports: [{ id: "a", kind: "light", time: now - 900, km: 1 }, { id: "b", kind: "stopped", time: now - 200, km: 2 }] })).toBeNull();
+  });
+  it("falls back to the model's latest rain value, else nothing", () => {
+    expect(rainNow({ currentMm: 0.3, nowSec: now, reports: [] })).toEqual({ source: "model", reports: 0, heavy: false, lastMin: 0 });
+    expect(rainNow({ currentMm: 0, nowSec: now, reports: [] })).toBeNull();
+  });
+});

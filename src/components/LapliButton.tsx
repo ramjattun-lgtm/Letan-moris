@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAppState } from "./AppState";
 import { KINDS, sendReport, cooldownLeft, nowMs, type ReportKind } from "@/lib/community/lapli";
 import { nearestLocality, getLocality } from "@/data/localities";
@@ -15,6 +15,13 @@ export function LapliButton() {
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const place = getLocality(placeId) ?? location;
+
+  // Other cards (e.g. "Raining where you are?") can open this sheet.
+  useEffect(() => {
+    const open = () => setOpen(true);
+    window.addEventListener("lapli:open", open);
+    return () => window.removeEventListener("lapli:open", open);
+  }, []);
 
   function useGps() {
     if (!navigator.geolocation) return setMsg("Location not available on this phone.");

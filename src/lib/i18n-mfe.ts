@@ -73,4 +73,5 @@ export const MFE: Record<string, string> = {
   "Avoid heavy outdoor work in these hours. Rest in the shade, drink often, and watch for dizziness, headache or confusion — signs of heat illness.": "Evit gro travay deor dan sa ler-la. Repoz dan lonbraz, bwar souvan, ek get si ou gagn latet vire, mal latet ouswa konfizion — sa se sign maladi lasaler.",
   "🦟 Mosquito weather": "🦟 Letan moustik",
   "Very favourable": "Bien favorab",
+  "Raining now": "Lapli pe tombe aster",
 };

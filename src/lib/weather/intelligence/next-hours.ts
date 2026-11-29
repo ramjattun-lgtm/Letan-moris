@@ -54,3 +54,45 @@ export function nextHoursHeadline(hours: NextHour[], t: T = EN): string {
 }
 
 const round1 = (x: number) => (x < 1 ? "<1" : String(Math.round(x * 10) / 10));
+
+// ——— Rain right now ———
+// The hourly % is a forecast for a grid square; a local shower can be falling while the hour shows 43%.
+// When people nearby report rain (or the model's latest value shows rain falling), say so plainly.
+export const NOW_RADIUS_KM = 5;
+// Showers here are often short and people rarely report the end, so a rain report counts for 30 minutes only.
+// Each new report restarts the clock; a "rain has stopped" report ends it at once.
+export const NOW_WINDOW_MIN = 30;
+
+export interface RainNow {
+  source: "reports" | "model";
+  reports: number; // independent phones that reported rain nearby in the window
+  heavy: boolean;
+  lastMin: number; // minutes since the most recent rain report (0 for the model)
+}
+
+type NearReport = { kind: string; time: number; km: number; dev?: string; id: string };
+
+/** Evidence that it is raining now near the place. Reports win over the model; "rain has stopped" cancels older reports. */
+export function rainNow(opts: { currentMm: number | null; reports: NearReport[]; nowSec?: number }): RainNow | null {
+  const now = opts.nowSec ?? Math.floor(Date.now() / 1000);
+  const near = opts.reports.filter((r) => r.km <= NOW_RADIUS_KM && now - r.time <= NOW_WINDOW_MIN * 60 && r.time <= now + 60);
+  const lastStop = Math.max(0, ...near.filter((r) => r.kind === "stopped").map((r) => r.time));
+  const wet = near.filter((r) => ["light", "heavy", "flooding"].includes(r.kind) && r.time > lastStop);
+  if (wet.length) {
+    const phones = new Set(wet.map((r) => r.dev ?? r.id)).size;
+    const lastMin = Math.max(0, Math.round((now - Math.max(...wet.map((r) => r.time))) / 60));
+    return { source: "reports", reports: phones, heavy: wet.some((r) => r.kind !== "light"), lastMin };
+  }
+  if (lastStop) return null;
+  if ((opts.currentMm ?? 0) >= 0.1) return { source: "model", reports: 0, heavy: (opts.currentMm ?? 0) >= 2, lastMin: 0 };
+  return null;
+}
+
+export function rainNowHeadline(r: RainNow, t: T = EN): string {
+  if (r.source === "reports") {
+    const lang = t("next6.now") === "Now" ? "en" : t("next6.now") === "Maint." ? "fr" : "mfe";
+    const people = lang === "en" ? (r.reports === 1 ? "1 person" : `${r.reports} people`) : lang === "fr" ? (r.reports === 1 ? "1 personne" : `${r.reports} personnes`) : r.reports === 1 ? "1 dimounn" : `${r.reports} dimounn`;
+    return t(r.heavy ? "next6.nowHeavyReported" : "next6.nowReported", { people, km: NOW_RADIUS_KM, min: r.lastMin });
+  }
+  return t("next6.nowModel");
+}

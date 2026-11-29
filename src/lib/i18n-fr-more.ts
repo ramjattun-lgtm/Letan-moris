@@ -104,4 +104,5 @@ export const FR_MORE: Record<string, string> = {
   "Good when wind is 22–45 km/h with gusts under 55 km/h and little rain.": "Bon quand le vent est entre 22 et 45 km/h, avec des rafales sous 55 km/h et peu de pluie.",
   "Good when dry, gusts under 45 km/h, feels-like under 33°C and low cloud under 70% (summit views).": "Bon quand il fait sec, rafales sous 45 km/h, ressenti sous 33 °C et nuages bas sous 70 % (vue des sommets).",
   "Calmer when wind is under 20 km/h and gusts under 30 km/h.": "Plus calme quand le vent est sous 20 km/h et les rafales sous 30 km/h.",
+  "Raining now": "Il pleut en ce moment",
 };
