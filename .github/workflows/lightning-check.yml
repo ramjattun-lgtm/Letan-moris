@@ -1,0 +1,44 @@
+name: Lightning check
+# Manual diagnostic: does EUMETSAT's public map service (EUMETView) offer MTG Lightning Imager layers over Mauritius?
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Lightning layers on offer
+        run: |
+          curl -sS -m 90 "https://view.eumetsat.int/geoserver/ows?service=WMS&version=1.3.0&request=GetCapabilities" -o caps.xml || true
+          ls -la caps.xml
+          python3 - <<'PY'
+          import re
+          x=open('caps.xml',encoding='utf-8',errors='ignore').read()
+          names=re.findall(r'<Layer[^>]*>\s*<Name>([^<]+)</Name>\s*<Title>([^<]+)</Title>',x)
+          li=[n for n in names if re.search(r'(?i)\bli\b|li_|lightning|flash',n[0]+' '+n[1])]
+          print('layers total',len(names)); [print(n) for n in li[:40]]
+          for n,_ in li[:6]:
+              i=x.find('<Name>'+n+'</Name>'); seg=x[i:i+6000]
+              d=re.search(r'<Dimension name="time"[^>]*>([^<]{0,300})',seg)
+              print(n,'TIME:',d.group(1)[-160:] if d else None)
+          PY
+      - name: Lightning around Mauritius (last hours)
+        run: |
+          sudo apt-get install -y -qq python3-pil > /dev/null || true
+          python3 - <<'PY'
+          import re, urllib.request, io
+          x=open('caps.xml',encoding='utf-8',errors='ignore').read()
+          names=re.findall(r'<Layer[^>]*>\s*<Name>([^<]+)</Name>',x)
+          li=[n for n in names if re.search(r'(?i)li_|lightning|flash',n)][:8]
+          from PIL import Image
+          for n in li:
+              for box,label in [("-35,40,-5,70","Mascarenes 30x30 deg"),("-21,57,-19.5,58.2","Mauritius")]:
+                  u=f"https://view.eumetsat.int/geoserver/wms?service=WMS&version=1.3.0&request=GetMap&layers={n}&styles=&crs=EPSG:4326&bbox={box}&width=300&height=300&format=image/png&transparent=true"
+                  try:
+                      b=urllib.request.urlopen(u,timeout=60).read()
+                      im=Image.open(io.BytesIO(b)).convert('RGBA'); px=sum(1 for p in im.getdata() if p[3]>10)
+                      print(n,label,'bytes',len(b),'non-transparent px',px)
+                  except Exception as e: print(n,label,'ERR',str(e)[:120])
+          PY
