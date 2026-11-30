@@ -1,7 +1,7 @@
 {
- "builtAt": "2026-11-29T10:29:44.070Z",
- "from": "2026-10-30",
- "to": "2026-11-29",
+ "builtAt": "2026-11-30T11:42:15.735Z",
+ "from": "2026-10-31",
+ "to": "2026-11-30",
  "days": 30,
  "method": {
   "forecast": "The forecast issued the day before (Open-Meteo Previous Runs API), sorted like the app's wording: under 0.5 mm = dry, 2 mm or more = rain likely, in between = showers possible.",
@@ -63,14 +63,14 @@
    "name": "South",
    "rain": {
     "days": 30,
-    "rainDaysSeen": 16,
+    "rainDaysSeen": 17,
     "said": {
      "likely": {
-      "days": 16,
-      "rained": 14
+      "days": 17,
+      "rained": 15
      },
      "possible": {
-      "days": 8,
+      "days": 7,
       "rained": 2
      },
      "dry": {
@@ -88,11 +88,11 @@
    "name": "West",
    "rain": {
     "days": 30,
-    "rainDaysSeen": 10,
+    "rainDaysSeen": 11,
     "said": {
      "likely": {
       "days": 12,
-      "rained": 6
+      "rained": 7
      },
      "possible": {
       "days": 9,
@@ -103,9 +103,9 @@
       "stayedDry": 9
      }
     },
-    "clearCallPct": 71,
+    "clearCallPct": 76,
     "missed": 0,
-    "falseAlarms": 6
+    "falseAlarms": 5
    },
    "tempMaeC": 0.9
   },
@@ -113,11 +113,11 @@
    "name": "Central Plateau",
    "rain": {
     "days": 30,
-    "rainDaysSeen": 19,
+    "rainDaysSeen": 20,
     "said": {
      "likely": {
       "days": 16,
-      "rained": 13
+      "rained": 14
      },
      "possible": {
       "days": 11,
@@ -128,9 +128,9 @@
       "stayedDry": 3
      }
     },
-    "clearCallPct": 84,
+    "clearCallPct": 89,
     "missed": 0,
-    "falseAlarms": 3
+    "falseAlarms": 2
    },
    "tempMaeC": 0.5
   },
@@ -163,14 +163,14 @@
    "name": "Rodrigues",
    "rain": {
     "days": 30,
-    "rainDaysSeen": 13,
+    "rainDaysSeen": 12,
     "said": {
      "likely": {
-      "days": 6,
-      "rained": 6
+      "days": 5,
+      "rained": 5
      },
      "possible": {
-      "days": 11,
+      "days": 12,
       "rained": 6
      },
      "dry": {
@@ -178,7 +178,7 @@
       "stayedDry": 12
      }
     },
-    "clearCallPct": 95,
+    "clearCallPct": 94,
     "missed": 1,
     "falseAlarms": 0
    },
@@ -192,14 +192,14 @@
    "reports": 720,
    "rain": {
     "days": 30,
-    "rainDaysSeen": 8,
+    "rainDaysSeen": 9,
     "said": {
      "likely": {
-      "days": 16,
-      "rained": 4
+      "days": 17,
+      "rained": 5
      },
      "possible": {
-      "days": 8,
+      "days": 7,
       "rained": 3
      },
      "dry": {
@@ -207,7 +207,7 @@
       "stayedDry": 5
      }
     },
-    "clearCallPct": 41,
+    "clearCallPct": 43,
     "missed": 1,
     "falseAlarms": 12
    },
@@ -219,26 +219,26 @@
    "reports": 689,
    "rain": {
     "days": 30,
-    "rainDaysSeen": 5,
+    "rainDaysSeen": 6,
     "said": {
      "likely": {
-      "days": 5,
+      "days": 4,
       "rained": 2
      },
      "possible": {
-      "days": 13,
-      "rained": 3
+      "days": 14,
+      "rained": 4
      },
      "dry": {
       "days": 12,
       "stayedDry": 12
      }
     },
-    "clearCallPct": 82,
+    "clearCallPct": 88,
     "missed": 0,
-    "falseAlarms": 3
+    "falseAlarms": 2
    },
-   "tempMaeC": 1.7
+   "tempMaeC": 1.6
   }
  }
 }
