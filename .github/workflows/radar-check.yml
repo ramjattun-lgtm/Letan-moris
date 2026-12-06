@@ -9,6 +9,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - name: Forecast answer and speed
+        run: |
+          for i in 1 2 3; do
+            curl -sS -L -m 90 -o f.json -w "HTTP %{http_code} in %{time_total}s, %{size_download} bytes\n" "https://letanmoris.vercel.app/api/forecast?loc=triolet"
+            jq -c '{loc: .locationId, retrievedAt: .provenance.retrievedAt, first: .daily[0].date, current: .current.time, err: .error, msg: .message}' f.json 2>/dev/null || head -c 300 f.json
+          done
       - name: Site answers
         run: |
           for u in "radar-now?loc=triolet" "radar-now?loc=port-mathurin" "satellite" "sst?loc=flic-en-flac" "sst?loc=grand-baie" "ascat"; do
