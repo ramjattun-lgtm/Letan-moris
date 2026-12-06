@@ -108,4 +108,7 @@ export const MFE: Record<string, string> = {
   "Satellite image": "Imaz satelit",
   "Sea temperature (satellite)": "Tanperatir lamer (satelit)",
   "No recent satellite pass over our area.": "Pena pasaz satelit resan lor nou zonn.",
+  "This forecast is old": "Sa previzion-la vie",
+  "Past days are hidden. Connect to the internet and refresh for the latest forecast.": "Bann zour ki finn pase pa montre. Konekte lor internet ek refresh pou gagn dernie previzion.",
+  "Refresh now": "Refresh aster",
 };

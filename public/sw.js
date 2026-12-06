@@ -2,7 +2,8 @@
 // - App code (/_next/static/, icons, fonts): cache first. These files never change once built.
 // - Pages: show the saved copy at once if the network is slow (over 3 s), and refresh it in the background.
 // - API: network first with a 6 s limit, then the last saved copy (the app labels it as saved / out of date).
-const VERSION = "letan-v4";
+const VERSION = "letan-v5";
+const MAX_QUICK_AGE_MS = 6 * 3600 * 1000; // a saved API copy older than this is only used when the network fails
 const SHELL = ["/", "/rain", "/map", "/cyclone", "/marine", "/locations", "/about", "/lite", "/offline.html"];
 const PAGE_WAIT_MS = 3000;
 const API_WAIT_MS = 6000;
@@ -42,7 +43,12 @@ function raceNetwork(req, ms, fallback) {
         resolve(r);
       }
     };
-    const timer = setTimeout(async () => finish(await caches.match(req)), ms);
+    const timer = setTimeout(async () => {
+      const hit = await caches.match(req);
+      const at = hit ? Date.parse(hit.headers.get("x-letan-saved-at") || "") : NaN;
+      // Pages: any saved copy is fine (the data inside is fetched separately). API: only a recent one.
+      if (hit && (req.mode === "navigate" || (Number.isFinite(at) && Date.now() - at < MAX_QUICK_AGE_MS))) finish(hit);
+    }, ms);
     net
       .then((res) => {
         clearTimeout(timer);
@@ -70,6 +76,11 @@ self.addEventListener("fetch", (e) => {
   if (url.pathname.startsWith("/api/radar-now") || url.pathname.startsWith("/api/community") || url.pathname.startsWith("/api/social")) return;
 
   if (url.pathname.startsWith("/api/")) {
+    // The app's retries ask for fresh data only: network, and the saved copy only if the network fails.
+    if (req.headers.get("x-letan-fresh")) {
+      e.respondWith(fetch(req).then((res) => save(req, res)).catch(async () => (await caches.match(req)) || Response.error()));
+      return;
+    }
     e.respondWith(raceNetwork(req, API_WAIT_MS, async () => Response.error()));
     return;
   }

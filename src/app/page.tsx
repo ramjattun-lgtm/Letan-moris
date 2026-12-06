@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useAppState } from "@/components/AppState";
 import { LocationPicker } from "@/components/LocationPicker";
 import { CurrentCard, DailyList, DecisionList, HourlyStrip, RainOutlookCard } from "@/components/ForecastBlocks";
-import { DataFreshness, ErrorBanner, Skeleton } from "@/components/Status";
+import { DataFreshness, ErrorBanner, Skeleton, StaleBanner } from "@/components/Status";
 import { useApi } from "@/lib/client/useApi";
 import type { Forecast } from "@/lib/weather/types";
 import { assessDay } from "@/lib/weather/intelligence/decision-engine.service";
@@ -41,6 +41,7 @@ export default function Home() {
   return (
     <>
       <LastRefreshed savedAt={api.savedAt} dataAt={f?.provenance.retrievedAt} loading={api.loading} stale={!!api.error && !!f} onRefresh={api.reload} />
+      <StaleBanner dataAt={f?.provenance.retrievedAt} loading={api.loading} onRefresh={api.reload} />
       <OfficialBanner />
       {/* The place picker sits inside the Alerts section, so new visitors set their place (and location permission) first. */}
       {f ? <AlertsPanel f={f} /> : <LocationPicker setup />}

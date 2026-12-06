@@ -9,7 +9,7 @@ import { useApi } from "@/lib/client/useApi";
 import type { Forecast } from "@/lib/weather/types";
 import { findRainPeriods, upcoming } from "@/lib/weather/intelligence/rainfall-intelligence.service";
 import { CONFIDENCE_METHOD } from "@/lib/weather/intelligence/confidence.service";
-import { dayLabel, hhmm } from "@/lib/time";
+import { dayLabel, hhmm, todayMU } from "@/lib/time";
 import { tr } from "@/lib/i18n";
 
 export default function RainPage() {
@@ -69,7 +69,7 @@ export default function RainPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {f.daily.map((d) => (
+                  {f.daily.filter((d) => d.date >= todayMU()).map((d) => (
                     <tr key={d.date} className="border-t border-navy/5 dark:border-white/5">
                       <td className="py-2 font-semibold">{tr(dayLabel(d.date))}</td>
                       <td>{d.rainProbabilityMax ?? "—"}%</td>

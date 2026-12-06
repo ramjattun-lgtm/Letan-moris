@@ -5,7 +5,7 @@ import { OFFICIAL, OFFICIAL_LINKS } from "@/data/official-status";
 import { useApi } from "@/lib/client/useApi";
 import type { Forecast } from "@/lib/weather/types";
 import { DEFAULT_LOCATION } from "@/data/localities";
-import { ago, dayLabel, formatUtcAsMU } from "@/lib/time";
+import { ago, dayLabel, formatUtcAsMU, todayMU } from "@/lib/time";
 import type { CycloneStatus } from "@/lib/weather/providers/gdacs.provider";
 import { SEASON, WARNING_CLASSES } from "@/data/cyclone-season";
 import { SeasonScorecard } from "@/components/SeasonScorecard";
@@ -265,7 +265,7 @@ export default function CyclonePage() {
         <h2 id="model" className="mt-2 text-lg font-bold">{tr("Wind and rain outlook for")} {tr(name)} {tr("(7 days)")}</h2>
         {f ? (
           <ul className="mt-2 grid gap-2 sm:grid-cols-2">
-            {f.daily.map((d) => (
+            {f.daily.filter((d) => d.date >= todayMU()).map((d) => (
               <li key={d.date} className="flex justify-between rounded-2xl bg-mist px-3 py-2 text-sm dark:bg-white/5">
                 <span className="font-semibold">{tr(dayLabel(d.date))}</span>
                 <span>

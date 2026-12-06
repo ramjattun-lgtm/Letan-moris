@@ -6,15 +6,15 @@ import { useApi } from "@/lib/client/useApi";
 import { climateKeyFor, climateReady, normalFor, vsNormal } from "@/lib/weather/intelligence/climate.service";
 import type { DayAgreement } from "@/lib/weather/intelligence/agreement.service";
 import { useAppState } from "./AppState";
-import { dayLabel } from "@/lib/time";
+import { dayLabel, todayMU } from "@/lib/time";
 import { tr } from "@/lib/i18n";
 
 /** "vs normal" and "models agree" context for today's forecast. */
 export function TrustBadges({ f }: { f: Forecast }) {
   const { location } = useAppState();
-  const today = f.daily[0];
+  const today = f.daily.find((d) => d.date === todayMU()) ?? null;
   const normal = today && climateReady() ? normalFor(climateKeyFor(location), today.date) : null;
-  const cmp = normal ? vsNormal(today.tempMax, normal.tmax) : null;
+  const cmp = normal && today ? vsNormal(today.tempMax, normal.tmax) : null;
   const agree = useApi<{ region: string; models: string[]; days: DayAgreement[] }>(`/api/agreement?loc=${location.id}`);
   const days = agree.data?.days.slice(0, 3) ?? [];
 
@@ -26,7 +26,7 @@ export function TrustBadges({ f }: { f: Forecast }) {
           <span aria-hidden="true" className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full bg-coral" />
           {cmp && normal ? (
             <span>
-              <strong>{tr(cmp.label)}</strong> {tr("today (forecast high")} {tr((today.tempMax?.toFixed(0)) ?? "")}{tr("°C; normal day high")} {tr((normal.tmax?.toFixed(0)) ?? "")}{tr("°C). Rain on a day like today is usual about")} {normal.rainChance}{tr("% of the time.")}{" "}
+              <strong>{tr(cmp.label)}</strong> {tr("today (forecast high")} {tr((today?.tempMax?.toFixed(0)) ?? "")}{tr("°C; normal day high")} {tr((normal.tmax?.toFixed(0)) ?? "")}{tr("°C). Rain on a day like today is usual about")} {normal.rainChance}{tr("% of the time.")}{" "}
               <Link href="/climate" className="font-semibold text-teal-ink underline dark:text-teal-soft">{tr("Climate")}</Link>
             </span>
           ) : (

@@ -164,4 +164,8 @@ export const FR_MORE: Record<string, string> = {
   "Satellite rain rate: EUMETSAT H SAF (H63)": "Intensité de pluie par satellite : EUMETSAT H SAF (H63)",
   "Satellite rain rate (EUMETSAT H63) not available.": "Intensité de pluie par satellite (EUMETSAT H63) indisponible.",
   "Latest satellite rain image is more than 75 minutes old.": "La dernière image de pluie satellite a plus de 75 minutes.",
+  "This forecast is old": "Cette prévision est ancienne",
+  "Past days are hidden. Connect to the internet and refresh for the latest forecast.": "Les jours passés sont masqués. Connectez-vous à internet et actualisez pour la dernière prévision.",
+  "Refresh now": "Actualiser maintenant",
+  "Refreshing…": "Actualisation…",
 };

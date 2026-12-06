@@ -8,7 +8,7 @@ import { useApi } from "@/lib/client/useApi";
 import type { Forecast, MarineForecast } from "@/lib/weather/types";
 import { DataFreshness, ErrorBanner, Skeleton } from "@/components/Status";
 import { compass, daySky, nowSky, fmt } from "@/lib/weather/weather-codes";
-import { addDays, dayLabel, hhmm, hourStart, nowMU, shortDay } from "@/lib/time";
+import { addDays, dayLabel, hhmm, hourStart, nowMU, shortDay, todayMU } from "@/lib/time";
 import { WeatherIcon } from "@/components/WeatherIcon";
 import { tr } from "@/lib/i18n";
 import {
@@ -210,7 +210,7 @@ export default function BeachSeaPage() {
           <section className="card lg:col-span-2">
             <h2 className="label">{tr("7-day beach outlook ·")} {tr(current?.name)}</h2>
             <ul className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {f.daily.map((d, i) => {
+              {f.daily.filter((d) => d.date >= todayMU()).map((d, i) => {
                 const hs = beachHours(f.hourly, m?.hourly ?? [], facing, d.date, 7, 18);
                 const sc = hs.filter((h) => h.score !== null);
                 const s = sc.length ? Math.round((sc.reduce((a, h) => a + (h.score ?? 0), 0) / sc.length) * 10) / 10 : null;

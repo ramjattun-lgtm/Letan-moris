@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { Forecast } from "@/lib/weather/types";
 import { compass, daySky, fmt, nowSky, uvLabel } from "@/lib/weather/weather-codes";
-import { hhmm, hourStart, nowMU, shortDay } from "@/lib/time";
+import { hhmm, hourStart, nowMU, shortDay, todayMU } from "@/lib/time";
 import { rainOutlook } from "@/lib/weather/intelligence/rainfall-intelligence.service";
 import type { Assessment, Verdict } from "@/lib/weather/intelligence/decision-engine.service";
 import { ConfidenceChip } from "./Status";
@@ -24,7 +24,7 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
 
 export function CurrentCard({ f }: { f: Forecast }) {
   const c = f.current;
-  const today = f.daily[0];
+  const today = f.daily.find((d) => d.date === todayMU()) ?? null;
   const nowHour = f.hourly.find((h) => h.time === hourStart(nowMU()));
   // Same "raining now?" answer as the 6-hour rain card (radar, satellite estimate, reports, model).
   const { location } = useAppState();
@@ -132,7 +132,10 @@ export function HourlyStrip({ f, hours = 24 }: { f: Forecast; hours?: number }) 
 }
 
 export function DailyList({ f }: { f: Forecast }) {
-  const temps = f.daily.flatMap((d) => [d.tempMin, d.tempMax]).filter((x): x is number => x !== null);
+  // An old saved copy can start days ago: never list days that have passed.
+  const today = todayMU();
+  const days = f.daily.filter((d) => d.date >= today);
+  const temps = days.flatMap((d) => [d.tempMin, d.tempMax]).filter((x): x is number => x !== null);
   const lo = Math.min(...temps);
   const hi = Math.max(...temps);
   return (
@@ -141,7 +144,7 @@ export function DailyList({ f }: { f: Forecast }) {
         {tr("7-day forecast")}
       </h2>
       <ul className="mt-2 divide-y divide-navy/5 dark:divide-white/5">
-        {f.daily.map((d) => {
+        {days.map((d) => {
           const desc = daySky(d.weatherCode, d.rainProbabilityMax, d.precipitationSum);
           const left = d.tempMin === null ? 0 : ((d.tempMin - lo) / Math.max(1, hi - lo)) * 100;
           const right = d.tempMax === null ? 100 : ((d.tempMax - lo) / Math.max(1, hi - lo)) * 100;
