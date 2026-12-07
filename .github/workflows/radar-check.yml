@@ -17,7 +17,7 @@ jobs:
           done
       - name: Site answers
         run: |
-          for u in "radar-now?loc=triolet" "radar-now?loc=port-mathurin" "satellite" "sst?loc=flic-en-flac" "sst?loc=grand-baie" "ascat"; do
+          for u in "ensemble?loc=triolet" "ensemble?loc=port-louis" "radar-now?loc=triolet" "radar-now?loc=port-mathurin" "satellite" "sst?loc=flic-en-flac" "sst?loc=grand-baie" "ascat"; do
             echo "== /api/$u"; curl -sS -L -m 90 "https://letanmoris.vercel.app/api/$u" | head -c 1500; echo
           done
       - name: RainViewer frames
