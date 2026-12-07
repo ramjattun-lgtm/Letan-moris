@@ -1,7 +1,7 @@
 {
- "builtAt": "2026-12-06T10:28:04.651Z",
- "from": "2026-11-06",
- "to": "2026-12-06",
+ "builtAt": "2026-12-07T11:39:27.446Z",
+ "from": "2026-11-07",
+ "to": "2026-12-07",
  "days": 30,
  "method": {
   "forecast": "The forecast issued the day before (Open-Meteo Previous Runs API), sorted like the app's wording: under 0.5 mm = dry, 2 mm or more = rain likely, in between = showers possible.",
@@ -13,11 +13,11 @@
    "name": "North",
    "rain": {
     "days": 30,
-    "rainDaysSeen": 14,
+    "rainDaysSeen": 13,
     "said": {
      "likely": {
       "days": 10,
-      "rained": 9
+      "rained": 8
      },
      "possible": {
       "days": 11,
@@ -28,9 +28,9 @@
       "stayedDry": 9
      }
     },
-    "clearCallPct": 95,
+    "clearCallPct": 89,
     "missed": 0,
-    "falseAlarms": 1
+    "falseAlarms": 2
    },
    "tempMaeC": 0.7
   },
@@ -41,19 +41,19 @@
     "rainDaysSeen": 20,
     "said": {
      "likely": {
-      "days": 21,
-      "rained": 18
+      "days": 20,
+      "rained": 17
      },
      "possible": {
-      "days": 3,
-      "rained": 2
+      "days": 4,
+      "rained": 3
      },
      "dry": {
       "days": 6,
       "stayedDry": 6
      }
     },
-    "clearCallPct": 89,
+    "clearCallPct": 88,
     "missed": 0,
     "falseAlarms": 3
    },
@@ -88,7 +88,7 @@
    "name": "West",
    "rain": {
     "days": 30,
-    "rainDaysSeen": 15,
+    "rainDaysSeen": 14,
     "said": {
      "likely": {
       "days": 13,
@@ -96,7 +96,7 @@
      },
      "possible": {
       "days": 8,
-      "rained": 4
+      "rained": 3
      },
      "dry": {
       "days": 9,
@@ -132,17 +132,17 @@
     "missed": 0,
     "falseAlarms": 1
    },
-   "tempMaeC": 0.5
+   "tempMaeC": 0.6
   },
   "portlouis": {
    "name": "Port Louis",
    "rain": {
     "days": 30,
-    "rainDaysSeen": 15,
+    "rainDaysSeen": 14,
     "said": {
      "likely": {
       "days": 14,
-      "rained": 10
+      "rained": 9
      },
      "possible": {
       "days": 8,
@@ -153,9 +153,9 @@
       "stayedDry": 8
      }
     },
-    "clearCallPct": 82,
+    "clearCallPct": 77,
     "missed": 0,
-    "falseAlarms": 4
+    "falseAlarms": 5
    },
    "tempMaeC": 0.7
   },
@@ -163,14 +163,14 @@
    "name": "Rodrigues",
    "rain": {
     "days": 30,
-    "rainDaysSeen": 13,
+    "rainDaysSeen": 12,
     "said": {
      "likely": {
-      "days": 7,
-      "rained": 7
+      "days": 6,
+      "rained": 6
      },
      "possible": {
-      "days": 11,
+      "days": 12,
       "rained": 5
      },
      "dry": {
@@ -178,7 +178,7 @@
       "stayedDry": 11
      }
     },
-    "clearCallPct": 95,
+    "clearCallPct": 94,
     "missed": 1,
     "falseAlarms": 0
    },
@@ -189,14 +189,14 @@
   "FIMP": {
    "name": "Plaisance airport",
    "region": "south",
-   "reports": 723,
+   "reports": 722,
    "rain": {
     "days": 30,
-    "rainDaysSeen": 11,
+    "rainDaysSeen": 10,
     "said": {
      "likely": {
       "days": 21,
-      "rained": 9
+      "rained": 8
      },
      "possible": {
       "days": 5,
@@ -207,11 +207,11 @@
       "stayedDry": 4
      }
     },
-    "clearCallPct": 52,
+    "clearCallPct": 48,
     "missed": 0,
-    "falseAlarms": 12
+    "falseAlarms": 13
    },
-   "tempMaeC": 1.4
+   "tempMaeC": 1.5
   },
   "FIMR": {
    "name": "Plaine Corail airport (Rodrigues)",
@@ -219,11 +219,11 @@
    "reports": 684,
    "rain": {
     "days": 30,
-    "rainDaysSeen": 7,
+    "rainDaysSeen": 6,
     "said": {
      "likely": {
       "days": 5,
-      "rained": 2
+      "rained": 1
      },
      "possible": {
       "days": 13,
@@ -234,9 +234,9 @@
       "stayedDry": 12
      }
     },
-    "clearCallPct": 82,
+    "clearCallPct": 76,
     "missed": 0,
-    "falseAlarms": 3
+    "falseAlarms": 4
    },
    "tempMaeC": 1.6
   }
