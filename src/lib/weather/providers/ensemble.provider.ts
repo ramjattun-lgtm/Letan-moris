@@ -20,7 +20,7 @@ export function parseEnsemble(raw: Raw): EnsembleRuns {
   const h = raw.hourly ?? {};
   const times = (h.time as string[]) ?? [];
   const series = Object.entries(h).filter(([k]) => k.startsWith("precipitation")) as [string, (number | null)[]][];
-  const models = ENSEMBLE_MODELS.filter((m) => series.some(([k]) => k.endsWith(m)));
+  const models = ENSEMBLE_MODELS.filter((m) => series.some(([k]) => k.includes(m)));
   return { models: models.map((m) => ENSEMBLE_NAMES[m]), times, runs: series.map(([, v]) => v) };
 }
 
