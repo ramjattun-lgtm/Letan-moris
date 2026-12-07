@@ -47,7 +47,7 @@ export function NextSixHours({ f }: { f: Forecast }) {
       )}
       <p className={now ? "mt-0.5 text-sm" : "mt-1 font-semibold"}>{tr(now && !hours.slice(1).some((h) => h.rain !== "dry" && h.rain !== "unknown") ? t("next6.afterNowDry") : nextHoursHeadline(hours, t, rule))}</p>
       {en && enPct !== null && (
-        <p className="mt-2 rounded-xl bg-mist px-3 py-2 text-sm dark:bg-white/5">
+        <p className="mt-2 rounded-xl bg-sky-500/10 px-3 py-2 text-sm font-semibold text-sky-700 ring-1 ring-sky-500/40 dark:bg-sky-400/15 dark:text-sky-200">
           🎲 {tr(ensembleLine(en, enPct))}
           {/* The runs and the single forecast disagree: say so plainly. */}
           {hours.some((h) => h.rain === "likely") && enPct <= 25 ? ` ${tr("Most runs keep it dry, so treat the rain as possible rather than likely.")}` : ""}
