@@ -1,6 +1,9 @@
 // Kreol Morisien (beta) for the key updates. Anything missing falls back to French.
 // Spelling follows common Morisien usage; please report corrections.
 export const MFE: Record<string, string> = {
+  "Open full forecast": "Get tou previzion",
+  "Loading…": "Pe sarze…",
+  "Close": "Ferme",
   Morning: "Bomatin",
   Afternoon: "Apremidi",
   Evening: "Aswar",

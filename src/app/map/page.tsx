@@ -8,6 +8,7 @@ import { ErrorBanner, Skeleton } from "@/components/Status";
 import { useApi } from "@/lib/client/useApi";
 import type { MapPoint } from "@/lib/weather/types";
 import type { Layer } from "@/components/WeatherMap";
+import { MapForecastSheet } from "@/components/MapForecastSheet";
 import { getLocality } from "@/data/localities";
 import { ago, formatUtcAsMU } from "@/lib/time";
 import { useLapli } from "@/lib/client/useLapli";
@@ -79,7 +80,7 @@ const LAYERS: { id: Layer; label: string; legend: string }[] = [
 ];
 
 export default function MapPage() {
-  const { island, setLocation, ready } = useAppState();
+  const { island, ready } = useAppState();
   const [layer, setLayer] = useState<Layer>("rain");
   const [picked, setPicked] = useState<string | null>(null);
   const api = useApi<{ points: MapPoint[]; retrievedAt: string }>(
@@ -271,23 +272,7 @@ export default function MapPage() {
         {layer === "heavy" && island === "mauritius" && api.data && (
           <FloodSitesList points={api.data.points} />
         )}
-        {pickedLoc && (
-          <div className="card flex items-center justify-between gap-3">
-            <div>
-              <p className="font-bold">{tr(pickedLoc.name)}</p>
-              <p className="text-sm text-muted dark:text-slate-400">
-                {tr(pickedLoc.district)}
-              </p>
-            </div>
-            <Link
-              href="/"
-              onClick={() => setLocation(pickedLoc.id)}
-              className="rounded-full bg-navy px-4 py-2 text-sm font-semibold text-white dark:bg-teal-soft dark:text-navy"
-            >
-              {tr("Open forecast")}
-            </Link>
-          </div>
-        )}
+        {pickedLoc && <MapForecastSheet id={pickedLoc.id} onClose={() => setPicked(null)} />}
       </div>
     </>
   );

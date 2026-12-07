@@ -362,6 +362,8 @@ export const FR: Record<string, string> = {
   "Open": "Ouvrir",
   "Open MMS website": "Ouvrir le site du MMS",
   "Open forecast": "Ouvrir la prévision",
+  "Open full forecast": "Voir la prévision complète",
+  "Loading…": "Chargement…",
   "Open in browser": "Ouvrir dans le navigateur",
   "Open in ntfy app": "Ouvrir dans l'appli ntfy",
   "Open-Meteo": "Open-Meteo",
