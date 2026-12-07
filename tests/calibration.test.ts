@@ -37,7 +37,7 @@ describe("Ensemble forecast runs", () => {
       precipitation_ecmwf_ifs025: [0, 0, 0.6, 0, 0, 0, 0, 0],
       precipitation_member01_ecmwf_ifs025: [0, 0, 0, 0, 1.2, 0, 0, 0],
       precipitation_member02_ecmwf_ifs025: [0, 0, 0, 0, 0, 0, 0, 0],
-      precipitation_gfs025: [0.7, 0, 0, 0, 0, 0, 0, 0],
+      precipitation_member01_ncep_gefs025: [0.7, 0, 0, 0, 0, 0, 0, 0],
     },
   };
   it("counts each run once and finds when half of them have brought rain", () => {

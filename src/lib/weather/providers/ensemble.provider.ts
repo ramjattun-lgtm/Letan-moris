@@ -20,7 +20,9 @@ export function parseEnsemble(raw: Raw): EnsembleRuns {
   const h = raw.hourly ?? {};
   const times = (h.time as string[]) ?? [];
   const series = Object.entries(h).filter(([k]) => k.startsWith("precipitation")) as [string, (number | null)[]][];
-  const models = ENSEMBLE_MODELS.filter((m) => series.some(([k]) => k.includes(m)));
+  // Open-Meteo names GFS runs "ncep_gefs025" and ICON runs "icon_seamless_eps" in the reply.
+  const tag: Record<string, string> = { gfs025: "gefs025" };
+  const models = ENSEMBLE_MODELS.filter((m) => series.some(([k]) => k.includes(tag[m] ?? m)));
   return { models: models.map((m) => ENSEMBLE_NAMES[m]), times, runs: series.map(([, v]) => v) };
 }
 
