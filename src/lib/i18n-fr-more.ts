@@ -168,4 +168,6 @@ export const FR_MORE: Record<string, string> = {
   "Past days are hidden. Connect to the internet and refresh for the latest forecast.": "Les jours passés sont masqués. Connectez-vous à internet et actualisez pour la dernière prévision.",
   "Refresh now": "Actualiser maintenant",
   "Refreshing…": "Actualisation…",
+  "Most runs keep it dry, so treat the rain as possible rather than likely.": "La plupart des simulations restent sèches : considérez la pluie comme possible plutôt que probable.",
+  "Many runs bring rain even though the main forecast looks dry: keep an umbrella handy.": "Beaucoup de simulations donnent de la pluie alors que la prévision principale semble sèche : gardez un parapluie à portée de main.",
 };

@@ -1,6 +1,7 @@
 import type { HourlyPoint } from "../types";
 import { hhmm, hourStart, nowMU } from "@/lib/time";
 import { translate, type Key } from "@/lib/i18n";
+import { DEFAULT_RULE, type RainRule } from "./calibration";
 
 type T = (key: Key, vars?: Record<string, string | number>) => string;
 const EN: T = (k, v) => translate("en", k, v);
@@ -24,25 +25,26 @@ export interface NextHour {
   rain: HourRain;
 }
 
-export function classifyHour(h: Pick<HourlyPoint, "rainProbability" | "precipitation">): HourRain {
+/** rule: per-area thresholds learned from the track record (see calibration.ts). */
+export function classifyHour(h: Pick<HourlyPoint, "rainProbability" | "precipitation">, rule: RainRule = DEFAULT_RULE): HourRain {
   const p = h.rainProbability;
   const mm = h.precipitation;
   if (p === null && mm === null) return "unknown";
-  if ((p ?? 0) >= RAIN_LIKELY_PCT && (mm ?? 0) >= LIKELY_MM) return "likely";
-  if ((p ?? 0) >= RAIN_POSSIBLE_PCT || (mm ?? 0) >= WET_MM) return "possible";
+  if ((p ?? 0) >= rule.likelyPct && (mm ?? 0) >= LIKELY_MM) return "likely";
+  if ((p ?? 0) >= rule.possiblePct || (mm ?? 0) >= WET_MM) return "possible";
   return "dry";
 }
 
-export function nextHours(hourly: HourlyPoint[], now: string = nowMU(), n = NEXT_HOURS): NextHour[] {
+export function nextHours(hourly: HourlyPoint[], now: string = nowMU(), n = NEXT_HOURS, rule: RainRule = DEFAULT_RULE): NextHour[] {
   const start = hourStart(now);
   return hourly
     .filter((h) => h.time >= start)
     .slice(0, n)
-    .map((h, i) => ({ time: h.time, label: i === 0 ? "Now" : hhmm(h.time), pct: h.rainProbability, mm: h.precipitation, rain: classifyHour(h) }));
+    .map((h, i) => ({ time: h.time, label: i === 0 ? "Now" : hhmm(h.time), pct: h.rainProbability, mm: h.precipitation, rain: classifyHour(h, rule) }));
 }
 
 /** One plain sentence for the strip. */
-export function nextHoursHeadline(hours: NextHour[], t: T = EN): string {
+export function nextHoursHeadline(hours: NextHour[], t: T = EN, rule: RainRule = DEFAULT_RULE): string {
   if (!hours.length || hours.every((h) => h.rain === "unknown")) return t("next6.na");
   const total = hours.reduce((s, h) => s + (h.mm ?? 0), 0);
   const first = hours.findIndex((h) => h.rain === "likely");
@@ -50,9 +52,9 @@ export function nextHoursHeadline(hours: NextHour[], t: T = EN): string {
   const when = (i: number) => (i === 0 ? t("next6.whenNow") : t("next6.whenFrom", { time: hours[i].label }));
   if (first >= 0) return t("next6.likely", { when: when(first), pct: hours[first].pct ?? "—", mm: round1(total) });
   // High chance but tiny amounts (e.g. 100% and 0.1 mm an hour) is drizzle, not "a shower is possible".
-  const drizzle = hours.filter((h) => h.rain !== "unknown" && (h.pct ?? 0) >= 60);
+  const drizzle = hours.filter((h) => h.rain !== "unknown" && (h.pct ?? 0) >= rule.likelyPct);
   if (maybe >= 0 && drizzle.length >= 2 && total < 2) {
-    const i = hours.findIndex((h) => (h.pct ?? 0) >= 60);
+    const i = hours.findIndex((h) => (h.pct ?? 0) >= rule.likelyPct);
     return t("next6.drizzle", { when: when(i), pct: Math.max(...drizzle.map((h) => h.pct ?? 0)), mm: round1(total) });
   }
   if (maybe >= 0) return t("next6.possible", { when: when(maybe), pct: hours[maybe].pct ?? "—" });

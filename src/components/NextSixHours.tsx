@@ -3,6 +3,10 @@
 import type { Forecast } from "@/lib/weather/types";
 import { nextHours, nextHoursHeadline, rainNowHeadline, type HourRain } from "@/lib/weather/intelligence/next-hours";
 import { useRainNow } from "@/lib/client/useRainNow";
+import { useApi } from "@/lib/client/useApi";
+import type { EnsembleNext } from "@/lib/weather/providers/ensemble.provider";
+import { hhmm } from "@/lib/time";
+import { ruleForLocationId } from "@/lib/weather/intelligence/calibration";
 import { useAppState } from "./AppState";
 import { trackRecord } from "./AccuracyCard";
 import { tr } from "@/lib/i18n";
@@ -19,8 +23,12 @@ const WORD: Record<HourRain, string> = { likely: "Rain likely", possible: "Possi
 /** Will it rain while I'm out? Hour by hour for the next 6 hours. */
 export function NextSixHours({ f }: { f: Forecast }) {
   const { location, t } = useAppState();
-  const hours = nextHours(f.hourly);
+  const rule = ruleForLocationId(location.id);
+  const hours = nextHours(f.hourly, undefined, undefined, rule);
   const record = trackRecord(location);
+  const ens = useApi<{ next: EnsembleNext | null }>(`/api/ensemble?loc=${location.id}`, { refreshMin: 30 });
+  const en = ens.data?.next ?? null;
+  const enPct = en ? Math.round((100 * en.wetRuns) / en.runs) : null;
   const { now, radar } = useRainNow(f, location);
   if (!hours.length) return null;
   const radarLive = radar?.status === "live";
@@ -37,7 +45,15 @@ export function NextSixHours({ f }: { f: Forecast }) {
           {radarLive ? "📡" : "🛰️"} {t(radarLive ? "next6.radarNear" : "next6.satNear", { km: Math.max(1, Math.round(radar.nearestKm)) })}
         </p>
       )}
-      <p className={now ? "mt-0.5 text-sm" : "mt-1 font-semibold"}>{tr(now && !hours.slice(1).some((h) => h.rain !== "dry" && h.rain !== "unknown") ? t("next6.afterNowDry") : nextHoursHeadline(hours, t))}</p>
+      <p className={now ? "mt-0.5 text-sm" : "mt-1 font-semibold"}>{tr(now && !hours.slice(1).some((h) => h.rain !== "dry" && h.rain !== "unknown") ? t("next6.afterNowDry") : nextHoursHeadline(hours, t, rule))}</p>
+      {en && enPct !== null && (
+        <p className="mt-2 rounded-xl bg-mist px-3 py-2 text-sm dark:bg-white/5">
+          🎲 {tr(ensembleLine(en, enPct))}
+          {/* The runs and the single forecast disagree: say so plainly. */}
+          {hours.some((h) => h.rain === "likely") && enPct <= 25 ? ` ${tr("Most runs keep it dry, so treat the rain as possible rather than likely.")}` : ""}
+          {!hours.some((h) => h.rain !== "dry" && h.rain !== "unknown") && enPct >= 50 ? ` ${tr("Many runs bring rain even though the main forecast looks dry: keep an umbrella handy.")}` : ""}
+        </p>
+      )}
       <ol className="mt-3 grid grid-cols-6 gap-1.5" aria-label={tr("Chance of rain each hour")}>
         {hours.map((h, i) => {
           const raining = i === 0 && !!now;
@@ -63,11 +79,17 @@ export function NextSixHours({ f }: { f: Forecast }) {
             {tr(record)}{" "}
           </>
         )}
-        {tr("% = chance of rain in that hour; mm = expected amount. \"Likely\" needs at least 60% and 0.5 mm.")} {t("next6.note")}{" "}
+        {tr(`% = chance of rain in that hour; mm = expected amount. "Likely" needs at least ${rule.likelyPct}% and 0.5 mm.`)}{rule.why ? ` ${tr(rule.why)}` : ""} {t("next6.note")}{" "}
         <a href="https://www.rainviewer.com" target="_blank" rel="noopener noreferrer" className="underline">
           {tr("Weather data by RainViewer")}
         </a>
       </p>
     </section>
   );
+}
+
+/** "Forecast runs: 78 of 122 bring rain in the next 6 hours (ECMWF, GFS, ICON), half of them by 15:00." */
+export function ensembleLine(en: EnsembleNext, pct: number): string {
+  const by = en.firstHalf ? `; half of all runs have rain by ${hhmm(en.firstHalf)}` : "";
+  return `Forecast runs: ${en.wetRuns} of ${en.runs} (${pct}%) bring rain in the next 6 hours (${en.models.join(", ")})${by}.`;
 }

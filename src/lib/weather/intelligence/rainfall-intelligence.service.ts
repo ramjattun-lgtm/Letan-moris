@@ -48,10 +48,11 @@ const RANK: Intensity[] = ["none", "light", "moderate", "heavy"];
 export const LIKELY_PROB = 60;
 export const LIKELY_MM = 1;
 export const LIKELY_HOUR_MM = 0.5;
-export const solidRain = (p: Pick<RainPeriod, "maxProbability" | "totalMm"> & { peakMm?: number }) =>
-  (p.maxProbability ?? 0) >= LIKELY_PROB && (p.totalMm >= LIKELY_MM || (p.peakMm ?? 0) >= LIKELY_HOUR_MM);
+export const solidRain = (p: Pick<RainPeriod, "maxProbability" | "totalMm"> & { peakMm?: number }, likelyPct = LIKELY_PROB) =>
+  (p.maxProbability ?? 0) >= likelyPct && (p.totalMm >= LIKELY_MM || (p.peakMm ?? 0) >= LIKELY_HOUR_MM);
 /** High chance but small amounts: drizzle or light on-and-off rain, not "showers possible". */
-export const drizzleRain = (p: Pick<RainPeriod, "maxProbability" | "totalMm"> & { peakMm?: number }) => !solidRain(p) && (p.maxProbability ?? 0) >= LIKELY_PROB;
+export const drizzleRain = (p: Pick<RainPeriod, "maxProbability" | "totalMm"> & { peakMm?: number }, likelyPct = LIKELY_PROB) =>
+  !solidRain(p, likelyPct) && (p.maxProbability ?? 0) >= likelyPct;
 
 /** Group consecutive wet hours into rain periods. */
 export function findRainPeriods(hourly: HourlyPoint[]): RainPeriod[] {
@@ -117,7 +118,7 @@ export interface RainOutlook {
 }
 
 /** Plain-English rain outlook for the next 24 hours. */
-export function rainOutlook(hourly: HourlyPoint[], now: LocalTime = nowMU()): RainOutlook {
+export function rainOutlook(hourly: HourlyPoint[], now: LocalTime = nowMU(), likelyPct = LIKELY_PROB): RainOutlook {
   const up = upcoming(hourly, now);
   const next24 = up.slice(0, 24);
   const periods = findRainPeriods(next24);
@@ -150,7 +151,7 @@ export function rainOutlook(hourly: HourlyPoint[], now: LocalTime = nowMU()): Ra
   const intensity = first.peakIntensity === "none" ? "" : ` (${first.peakIntensity})`;
   // Calibrated wording: forecasts here over-call light rain (see the accuracy check), so short or
   // light rain periods are "possible", and only solid ones are "likely".
-  const word = solidRain(first) ? "Rain likely" : drizzleRain(first) ? "Drizzle or light rain likely" : "Showers possible";
+  const word = solidRain(first, likelyPct) ? "Rain likely" : drizzleRain(first, likelyPct) ? "Drizzle or light rain likely" : "Showers possible";
   const headline = startsNow
     ? `${word} now, easing around ${hhmm(first.end)}`
     : `${word} from about ${hhmm(first.start)} until about ${hhmm(first.end)}`;

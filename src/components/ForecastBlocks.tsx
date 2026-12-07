@@ -11,6 +11,7 @@ import { WeatherIcon } from "./WeatherIcon";
 import { tr } from "@/lib/i18n";
 import { useAppState } from "./AppState";
 import { useRainNow } from "@/lib/client/useRainNow";
+import { ruleForLocationId } from "@/lib/weather/intelligence/calibration";
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
@@ -29,7 +30,7 @@ export function CurrentCard({ f }: { f: Forecast }) {
   // Same "raining now?" answer as the 6-hour rain card (radar, satellite estimate, reports, model).
   const { location } = useAppState();
   const { now } = useRainNow(f, location);
-  const d = now ? { label: now.heavy ? "Heavy rain now" : "Raining now", icon: "rain" as const } : nowSky(c.weatherCode, nowHour ? { pct: nowHour.rainProbability, mm: nowHour.precipitation } : null, c.precipitation);
+  const d = now ? { label: now.heavy ? "Heavy rain now" : "Raining now", icon: "rain" as const } : nowSky(c.weatherCode, nowHour ? { pct: nowHour.rainProbability, mm: nowHour.precipitation } : null, c.precipitation, ruleForLocationId(f.locationId).likelyPct, ruleForLocationId(f.locationId).possiblePct);
   const source = !now ? null : now.source === "radar" ? "on the radar" : now.source === "satellite" ? "on the satellite estimate" : now.source === "reports" ? (now.reports === 1 ? "reported by 1 person nearby" : `reported by ${now.reports} people nearby`) : "in the latest model data";
   return (
     <section className="card relative overflow-hidden" aria-labelledby="now-title">
@@ -67,7 +68,7 @@ export function CurrentCard({ f }: { f: Forecast }) {
 }
 
 export function RainOutlookCard({ f, compact = false }: { f: Forecast; compact?: boolean }) {
-  const o = rainOutlook(f.hourly);
+  const o = rainOutlook(f.hourly, undefined, ruleForLocationId(f.locationId).likelyPct);
   const wet = o.periods.length > 0;
   return (
     <section className={`card ${wet ? "ring-2 ring-rain/30" : ""}`} aria-labelledby="rain-title">
@@ -106,6 +107,7 @@ export function RainOutlookCard({ f, compact = false }: { f: Forecast; compact?:
 export function HourlyStrip({ f, hours = 24 }: { f: Forecast; hours?: number }) {
   const start = hourStart(nowMU());
   const list = f.hourly.filter((h) => h.time >= start).slice(0, hours);
+  const rule = ruleForLocationId(f.locationId);
   return (
     <section className="card" aria-labelledby="hourly-title">
       <h2 id="hourly-title" className="label">
@@ -113,7 +115,7 @@ export function HourlyStrip({ f, hours = 24 }: { f: Forecast; hours?: number }) 
       </h2>
       <ol className="scroll-x mt-3">
         {list.map((h, i) => {
-          const d = nowSky(h.weatherCode, { pct: h.rainProbability, mm: h.precipitation });
+          const d = nowSky(h.weatherCode, { pct: h.rainProbability, mm: h.precipitation }, null, rule.likelyPct, rule.possiblePct);
           const hr = Number(h.time.slice(11, 13));
           return (
             <li key={h.time} className="relative flex min-w-16 flex-col items-center gap-1 rounded-2xl bg-mist px-2 py-2 text-center dark:bg-white/5">

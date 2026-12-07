@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ruleForLocationId } from "@/lib/weather/intelligence/calibration";
 import { useAppState } from "@/components/AppState";
 import { LocationPicker } from "@/components/LocationPicker";
 import { getLocality } from "@/data/localities";
@@ -21,9 +22,10 @@ function Row({ id, label, setLabel }: { id: string; label?: string; setLabel: (i
   const loc = getLocality(id)!;
   const api = useApi<Forecast>(`/api/forecast?loc=${id}`);
   const f = api.data;
-  const o = f ? rainOutlook(f.hourly) : null;
+  const rule = ruleForLocationId(f?.locationId);
+  const o = f ? rainOutlook(f.hourly, undefined, rule.likelyPct) : null;
   const nh = f?.hourly.find((h) => h.time === hourStart(nowMU()));
-  const d = nowSky(f?.current.weatherCode ?? null, nh ? { pct: nh.rainProbability, mm: nh.precipitation } : null, f?.current.precipitation ?? null);
+  const d = nowSky(f?.current.weatherCode ?? null, nh ? { pct: nh.rainProbability, mm: nh.precipitation } : null, f?.current.precipitation ?? null, rule.likelyPct, rule.possiblePct);
   return (
     <li className="card flex flex-col gap-2 sm:flex-row sm:items-center">
       <div className="flex flex-1 items-center gap-3">
@@ -34,7 +36,7 @@ function Row({ id, label, setLabel }: { id: string; label?: string; setLabel: (i
             {tr(loc.name)} <span className="text-xs font-normal text-muted dark:text-slate-400">{tr(loc.island === "rodrigues" ? "Rodrigues" : loc.district)}</span>
           </p>
           <p className="text-sm">{tr(f ? `${fmt(f.current.temperature, "°C")} · ${d.label} · wind ${fmt(f.current.windSpeed, " km/h")}` : api.error ? tr("Forecast unavailable") : "Loading…")}</p>
-          {f && <p className="text-sm text-rain dark:text-rain-soft">{tr("Next 6 h:")} {tr(nextHoursHeadline(nextHours(f.hourly)))}</p>}
+          {f && <p className="text-sm text-rain dark:text-rain-soft">{tr("Next 6 h:")} {tr(nextHoursHeadline(nextHours(f.hourly, undefined, undefined, rule), undefined, rule))}</p>}
           {o && <p className="text-xs text-muted dark:text-slate-400">{tr(o.headline)}</p>}
         </div>
       </div>

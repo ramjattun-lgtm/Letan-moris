@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ruleForLocationId } from "@/lib/weather/intelligence/calibration";
 import { useAppState } from "./AppState";
 import { getLocality } from "@/data/localities";
 import { useApi } from "@/lib/client/useApi";
@@ -23,7 +24,7 @@ function PlaceLine({ id, label }: { id: string; label?: string }) {
           {label && <span className="chip mr-1 bg-teal/15 text-teal-ink dark:text-teal-soft">{tr(label)}</span>}
           {tr(loc.name)} <span className="font-normal">{tr(f ? `· ${fmt(f.current.temperature, "°C")}` : "")}</span>
         </p>
-        <p className="text-sm text-rain dark:text-rain-soft">{tr(f ? nextHoursHeadline(nextHours(f.hourly), t) : api.error ? tr("Forecast unavailable") : "Loading…")}</p>
+        <p className="text-sm text-rain dark:text-rain-soft">{tr(f ? nextHoursHeadline(nextHours(f.hourly, undefined, undefined, ruleForLocationId(id)), t, ruleForLocationId(id)) : api.error ? tr("Forecast unavailable") : "Loading…")}</p>
       </button>
     </li>
   );

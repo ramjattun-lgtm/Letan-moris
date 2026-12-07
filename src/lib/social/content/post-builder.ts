@@ -1,6 +1,7 @@
 import type { Forecast, HourlyPoint, Maybe } from "@/lib/weather/types";
 import { addDays, hhmm, hourOf, nowMU, weekday } from "@/lib/time";
 import { findRainPeriods, solidRain } from "@/lib/weather/intelligence/rainfall-intelligence.service";
+import { ruleForArea } from "@/lib/weather/intelligence/calibration";
 import { confidenceForDry, confidenceForRain, decayWithLeadTime, type Confidence } from "@/lib/weather/intelligence/confidence.service";
 import { describeCode, type IconKind } from "@/lib/weather/weather-codes";
 import { assessHeavyRain, type RainRisk } from "@/lib/weather/intelligence/heavy-rain.service";
@@ -102,8 +103,9 @@ export function summariseRegion(
   const uv = nums(hs.map((h) => h.uvIndex));
   const complete = hs.length > 0 && probs.length === hs.length && temps.length === hs.length;
   const periods = complete ? findRainPeriods(hs) : [];
-  const windows = periods.filter(solidRain).map((p) => `${hhmm(p.start)}–${hhmm(p.end)}`);
-  const possibleWindows = periods.filter((p) => !solidRain(p)).map((p) => `${hhmm(p.start)}–${hhmm(p.end)}`);
+  const rule = ruleForArea(r.key); // learned from this area's track record
+  const windows = periods.filter((p) => solidRain(p, rule.likelyPct)).map((p) => `${hhmm(p.start)}–${hhmm(p.end)}`);
+  const possibleWindows = periods.filter((p) => !solidRain(p, rule.likelyPct)).map((p) => `${hhmm(p.start)}–${hhmm(p.end)}`);
   const maxRainProb = complete ? Math.max(...probs) : null;
   const rainMm = mm.length ? Math.round(mm.reduce((a, b) => a + b, 0) * 10) / 10 : null;
   let icon: IconKind = "unknown";

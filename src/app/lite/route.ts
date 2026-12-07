@@ -1,5 +1,6 @@
 import { type NextRequest } from "next/server";
 import { DEFAULT_LOCATION, getLocality, LOCALITIES } from "@/data/localities";
+import { ruleForLocationId } from "@/lib/weather/intelligence/calibration";
 import { getForecastFor, getHeavyRainFor } from "@/lib/weather/services/forecast.service";
 import { getActiveSystems } from "@/lib/weather/providers/gdacs.provider";
 import { rainOutlook } from "@/lib/weather/intelligence/rainfall-intelligence.service";
@@ -34,7 +35,7 @@ export async function GET(req: NextRequest) {
   } else {
     const c = f.current;
     const d = f.daily[0];
-    const o2 = rainOutlook(f.hourly);
+    const o2 = rainOutlook(f.hourly, undefined, ruleForLocationId(f.locationId).likelyPct);
     parts.push(`<h2>Now (model estimate, ${hhmm(c.time)})</h2><p><b>${n(c.temperature, "°C")}</b>, ${esc(describeCode(c.weatherCode).label)}. Wind ${n(c.windSpeed)} km/h from ${compass(c.windDirection)}, gusts ${n(c.windGusts)} km/h.</p>`);
     parts.push(`<h2>Rain</h2><p><b>${esc(o2.headline)}</b>. ${esc(o2.detail)}</p>`);
     if (hr?.level) parts.push(`<p>Heavy-rain risk (next 24 h): <b>${hr.level.toUpperCase()}</b>. ${esc(hr.summary)} <i>Independent forecast, not an MMS warning.</i></p>`);

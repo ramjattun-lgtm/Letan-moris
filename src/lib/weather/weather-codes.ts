@@ -28,14 +28,14 @@ const WET: IconKind[] = ["drizzle", "rain", "showers", "storm"];
  * What to show for "now": the model's current sky can say "Partly cloudy" while the same model gives
  * this hour a 100% chance of rain. Rain in this hour (chance or amount) wins over a dry-looking sky.
  */
-export function nowSky(code: number | null, hour: { pct: number | null; mm: number | null } | null, currentMm: number | null = null): { label: string; icon: IconKind } {
+export function nowSky(code: number | null, hour: { pct: number | null; mm: number | null } | null, currentMm: number | null = null, likelyPct = 60, possiblePct = 30): { label: string; icon: IconKind } {
   const d = describeCode(code);
   if (WET.includes(d.icon)) return d;
   const pct = hour?.pct ?? 0;
   const mm = hour?.mm ?? 0;
   if ((currentMm ?? 0) >= 0.1) return (currentMm ?? 0) >= 0.5 ? { label: "Light rain", icon: "rain" } : { label: "Drizzle", icon: "drizzle" };
-  if (pct >= 60) return mm >= 0.5 ? { label: "Rain likely this hour", icon: "rain" } : { label: "Drizzle or light rain likely this hour", icon: "drizzle" };
-  if (pct >= 30 || mm >= 0.2) return { label: `${d.label}, showers possible`, icon: "showers" };
+  if (pct >= likelyPct) return mm >= 0.5 ? { label: "Rain likely this hour", icon: "rain" } : { label: "Drizzle or light rain likely this hour", icon: "drizzle" };
+  if (pct >= possiblePct || mm >= 0.2) return { label: `${d.label}, showers possible`, icon: "showers" };
   return d;
 }
 

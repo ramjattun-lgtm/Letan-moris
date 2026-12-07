@@ -1,3 +1,4 @@
+import { DEFAULT_RULE, type RainRule } from "./calibration";
 import { classifyHour } from "./next-hours";
 import type { HourlyPoint, Maybe } from "../types";
 import { addHours, hhmm, hourStart, nowMU } from "@/lib/time";
@@ -44,15 +45,15 @@ export function splitRecent(hourly: HourlyPoint[], now: string = nowMU()) {
   return { last: summarise(last), next: summarise(next) };
 }
 
-export function recentInsights(last: Window3h, next: Window3h, sunset: Maybe<string> = null, now: string = nowMU()): string[] {
+export function recentInsights(last: Window3h, next: Window3h, sunset: Maybe<string> = null, now: string = nowMU(), rule: RainRule = DEFAULT_RULE): string[] {
   const out: string[] = [];
   if (!next.hours.length) return out;
 
   // Rain: before vs after
   const wasWet = (last.rainMm ?? 0) >= 0.5;
   // Same hour rule as the 6-hour strip: "likely" = 60%+ and 0.5 mm+; drizzle = 60%+ with less.
-  const firstWet = next.hours.find((h) => classifyHour(h) === "likely");
-  const firstDrizzle = next.hours.find((h) => (h.rainProbability ?? 0) >= 60);
+  const firstWet = next.hours.find((h) => classifyHour(h, rule) === "likely");
+  const firstDrizzle = next.hours.find((h) => (h.rainProbability ?? 0) >= rule.likelyPct);
   const willBeWet = !!firstWet;
   if (wasWet && willBeWet) out.push(`Rain continues: about ${last.rainMm} mm in the last 3 hours, and up to ${next.maxRainProb ?? "—"}% chance in the next 3.`);
   else if (wasWet && !willBeWet) out.push(`Drying up: about ${last.rainMm} mm fell in the last 3 hours, but the next 3 look mostly dry (up to ${next.maxRainProb ?? "—"}%). Roads may still be wet.`);

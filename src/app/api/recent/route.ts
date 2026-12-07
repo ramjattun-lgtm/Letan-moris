@@ -1,3 +1,4 @@
+import { ruleForLocationId } from "@/lib/weather/intelligence/calibration";
 import { type NextRequest, NextResponse } from "next/server";
 import { getLocality } from "@/data/localities";
 import { getPreviousRun, getRecentHours } from "@/lib/weather/providers/open-meteo.provider";
@@ -62,7 +63,7 @@ export async function GET(req: NextRequest) {
         locationId: loc.id,
         last: last.hours,
         next: next.hours,
-        insights: recentInsights(last, next, r.sunset),
+        insights: recentInsights(last, next, r.sunset, undefined, ruleForLocationId(loc.id)),
         accuracy: { modelCheck, airportCheck, forecastRainLast3h: rows.some((x) => (x.forecastMm ?? 0) >= 0.2) },
         retrievedAt: r.fetchedAt,
       },

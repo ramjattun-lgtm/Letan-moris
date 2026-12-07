@@ -311,8 +311,12 @@ function trInner(lang: Exclude<Lang, "en">, text: string): string {
   // Split into sentences without a regex lookbehind (not supported before Safari 16.4 / iOS 16.4).
   const parts = splitSentences(text);
   if (parts.length > 1) return parts.map((s) => trInner(lang, s)).join(" ");
-  // Lists joined with "; " (e.g. dark-sky spots).
-  if (text.includes("; ")) return text.split("; ").map((s) => trInner(lang, s)).join(" ; ");
+  // Lists joined with "; " (e.g. dark-sky spots) — unless a whole-sentence pattern matches first.
+  if (text.includes("; ")) {
+    const whole = byPattern(lang, text);
+    if (whole !== null) return whole;
+    return text.split("; ").map((s) => trInner(lang, s)).join(" ; ");
+  }
   const byP = byPattern(lang, text);
   if (byP !== null) return byP;
   // Same sentence with a capital first letter (e.g. "Sheltered from…" at the start of a line).

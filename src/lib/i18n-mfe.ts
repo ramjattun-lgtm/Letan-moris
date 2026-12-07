@@ -111,4 +111,6 @@ export const MFE: Record<string, string> = {
   "This forecast is old": "Sa previzion-la vie",
   "Past days are hidden. Connect to the internet and refresh for the latest forecast.": "Bann zour ki finn pase pa montre. Konekte lor internet ek refresh pou gagn dernie previzion.",
   "Refresh now": "Refresh aster",
+  "Most runs keep it dry, so treat the rain as possible rather than likely.": "Laplipar similasion res sek: konsider lapli-la kouma posib, pa probab.",
+  "Many runs bring rain even though the main forecast looks dry: keep an umbrella handy.": "Boukou similasion amenn lapli mem si previzion prinsipal paret sek: gard enn parasol pre kot ou.",
 };

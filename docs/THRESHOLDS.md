@@ -54,3 +54,13 @@ Airports: forecast rain day ≥ 0.5 mm vs rain in ≥ 2 METAR reports; days need
 - Pictures follow the words: hour icons (Now, 24-hour strip, recent hours, beach hours) use `nowSky`; day icons use `daySky` (dry under 0.5 mm; rain 2 mm+ with 60%+; showers between); Facebook card icons are raised to rain/showers when the text says so.
 - Amounts under 0.1 mm with a 30%+ chance show "drops", never "dry".
 - Today's plan, the Perfect Day finder, the Day page (today) and heat stress ignore hours that have passed. From 17:00 the Today page shows tomorrow's plan.
+
+## Learning from our own track record (per-area rules)
+`src/lib/weather/intelligence/calibration.ts` reads the last 30 days in `accuracy.json`.
+- If "rain likely" came true on fewer than 75% of days in an area (at least 10 cases), that area needs **70%** instead of 60% before we say "likely".
+- If more than 20% of dry-looking days brought rain (at least 10 cases), "possible" starts at **20%** instead of 30%.
+- Every rain rule (hour strip, Now card, 7-day icons, posts, reels) uses the same area rule. The footnote under "Next 6 hours" says why when a rule changed.
+
+## Ensemble forecast runs
+`/api/ensemble?loc=` counts Open-Meteo ensemble runs (ECMWF, GFS, ICON; about 120 runs). A run "brings rain" when it gives 0.5 mm or more in any of the next 6 hours.
+Shown as a 🎲 line under "Next 6 hours". When the runs disagree with the main forecast (≤25% while we say likely, or ≥50% while it looks dry) a short note says so. Hidden when fewer than 10 runs come back.
