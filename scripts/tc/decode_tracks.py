@@ -25,7 +25,7 @@ def ok(v): return v is not None and abs(v) < 1e5
 
 # ---------- ECMWF ----------
 def latest_ecmwf_key():
-    now = dt.datetime.utcnow()
+    now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
     keys = []
     for m in [now, now - dt.timedelta(days=28)]:
         xml = get(f"{S3}/?list-type=2&prefix=tropical-cyclone-tracks/{m:%Y/%m}/").decode()
@@ -124,7 +124,7 @@ def parse_atcf(text):
     return by
 
 def gefs():
-    day = dt.datetime.utcnow()
+    day = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
     for d in [day, day - dt.timedelta(days=1)]:
         for hh in ["18", "12", "06", "00"]:
             base_url = f"{NOMADS}/gefs.{d:%Y%m%d}/{hh}/tctrack/"
@@ -140,7 +140,9 @@ def gefs():
                 try: text += get(base_url + f).decode(errors="ignore") + "\n"
                 except Exception: pass
             by = parse_atcf(text)
-            if not by: continue
+            if not by:
+                print("GEFS sample:", [l for l in text.splitlines() if l.strip()][:3], file=sys.stderr)
+                continue
             storms = []
             for (sid, base), techs in by.items():
                 tracks = [sorted(p.values()) for p in techs.values() if p]
@@ -148,7 +150,7 @@ def gefs():
             return {"model": "GEFS ensemble (NOAA)", "base": f"{d:%Y-%m-%d}T{hh}:00Z", "storms": storms}
     return None
 
-out = {"generatedAt": dt.datetime.utcnow().strftime("%Y-%m-%dT%H:%MZ"), "models": []}
+out = {"generatedAt": dt.datetime.now(dt.timezone.utc).replace(tzinfo=None).strftime("%Y-%m-%dT%H:%MZ"), "models": []}
 try:
     key, base = latest_ecmwf_key()
     if key:
