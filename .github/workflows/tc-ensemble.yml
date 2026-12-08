@@ -1,0 +1,33 @@
+# Free ensemble cyclone tracks (ECMWF 51 runs + NOAA GEFS 31 runs) → data branch, every 3 hours.
+# The site reads them from raw.githubusercontent.com, so no deploy is needed (see vercel.json).
+name: Cyclone ensemble tracks
+
+on:
+  schedule:
+    - cron: "41 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q eccodes
+      - name: Decode tracks
+        run: python scripts/tc/decode_tracks.py /tmp/tc-ensemble.json
+      - name: Publish to the data branch
+        run: |
+          git config user.name "letan-moris-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git fetch origin data || true
+          if git rev-parse --verify origin/data >/dev/null 2>&1; then git checkout -B data origin/data; else git checkout --orphan data && git rm -rfq .; fi
+          mkdir -p tc && cp /tmp/tc-ensemble.json tc/latest.json
+          git add tc/latest.json
+          git diff --cached --quiet || (git commit -qm "Cyclone ensemble tracks" && git push -q origin data)
