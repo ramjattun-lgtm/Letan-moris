@@ -16,7 +16,7 @@ function fc(features: Feature[]): FeatureCollection {
 }
 
 /** Past track (solid), forecast track (dashed), forecast cone and wind areas for each active system. */
-export function CycloneMap({ systems }: { systems: ActiveSystem[] }) {
+export function CycloneMap({ systems, compact = false }: { systems: ActiveSystem[]; compact?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -49,7 +49,7 @@ export function CycloneMap({ systems }: { systems: ActiveSystem[] }) {
           pts.push({ type: "Feature", properties: { observed: p.observed ? 1 : 0 }, geometry: { type: "Point", coordinates: [p.lon, p.lat] } });
           bounds.extend([p.lon, p.lat]);
         });
-        (s.analogues ?? []).forEach((a) => hist.push({ type: "Feature", properties: { name: `${a.name} ${a.season}` }, geometry: { type: "LineString", coordinates: a.path } }));
+        if (!compact) (s.analogues ?? []).forEach((a) => hist.push({ type: "Feature", properties: { name: `${a.name} ${a.season}` }, geometry: { type: "LineString", coordinates: a.path } }));
         new maplibregl.Marker({ color: "#D9480F" }).setLngLat([s.lon, s.lat]).setPopup(new maplibregl.Popup().setText(`${s.name} — latest position`)).addTo(map);
       }
 
@@ -73,11 +73,12 @@ export function CycloneMap({ systems }: { systems: ActiveSystem[] }) {
         el.textContent = name;
         el.style.cssText = "background:#0FA3A3;color:#fff;font:700 12px Inter,system-ui;padding:3px 8px;border-radius:999px;border:2px solid #fff";
         new maplibregl.Marker({ element: el }).setLngLat([c.lon, c.lat]).addTo(map);
+        bounds.extend([c.lon, c.lat]); // keep both islands in view
       }
       map.fitBounds(bounds, { padding: 50, maxZoom: 6, duration: 0 });
     });
     return () => map.remove();
-  }, [systems]);
+  }, [systems, compact]);
 
-  return <div ref={box} className="h-[55vh] min-h-80 w-full overflow-hidden rounded-3xl" role="img" aria-label={tr("Map of the storm's past track, forecast track and uncertainty cone")} />;
+  return <div ref={box} className={`${compact ? "h-64" : "h-[55vh] min-h-80"} w-full overflow-hidden rounded-3xl`} role="img" aria-label={tr("Map of the storm's past track, forecast track and uncertainty cone")} />;
 }

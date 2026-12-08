@@ -3,6 +3,12 @@
 export const MFE: Record<string, string> = {
   "Low": "Feb",
   "Moderate": "Modere",
+  "INTERNATIONAL MONITORING, NOT AN MMS WARNING": "SIVEYANS ENTERNASIONAL, PA ENN AVERTISMAN MMS",
+  "for official cyclone warnings.": "pou bann avertisman siklonn ofisiel.",
+  "past track": "simin pase",
+  "forecast track": "simin prevwar",
+  "uncertainty cone": "kon lensertitid",
+  "Open the Cyclone page": "Get paz Siklonn",
   "High": "Ot",
   "rain upstream, not river levels": "lapli lao, pa nivo larivier",
   "very likely": "tre probab",

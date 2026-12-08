@@ -123,6 +123,11 @@ export const PATTERNS: Pattern[] = [
   { re: r(`High: (.+)\\.`), fr: "Élevé : $1.", mfe: "Ot: $1." },
   { re: r(`Moderate: (.+)\\.`), fr: "Modéré : $1.", mfe: "Modere: $1." },
   { re: r(`Your place is downstream of (.+)\\.`), fr: "Votre lieu est en aval de $1.", mfe: "Ou landrwa an-ba $1." },
+  // Home cyclone card.
+  { re: r(`About ([\\d,. ]+) km (\\S+) of (Mauritius|Rodrigues)\\.`), fr: "À environ $1 km au $2 de $3.", mfe: "Apepre $1 km $2 $3." },
+  { re: r(`Maximum winds about ${N} km/h\\.`), fr: "Vents maximaux d'environ $1 km/h.", mfe: "Divan maximom apepre $1 km/h." },
+  { re: r(`Closest forecast approach to (Mauritius|Rodrigues): about ([\\d,. ]+) km (\\S+)(?: around (.+?) ${T})?\\.`), fr: "Passage le plus proche prévu de $1 : environ $2 km au $3[[ vers $4 $5]].", mfe: "Pli pre ki li pou pas kot $1: apepre $2 km $3[[ vers $4 $5]]." },
+  { re: r(`${N} active tropical systems`), fr: "$1 systèmes tropicaux actifs", mfe: "$1 sistem tropikal aktif" },
   // Chances in plain words ("low, about 1 in 8").
   { re: r(`Chance of rain in the next 6 hours: ${N}% \\((.+?)\\)\\.`), fr: "Risque de pluie dans les 6 prochaines heures : $1 % ($2).", mfe: "Sans lapli dan 6 prosinn erdtan: $1% ($2)." },
   { re: r(`If it rains, most likely from about ${T}\\.`), fr: "S'il pleut, ce sera probablement à partir de $1 environ.", mfe: "Si lapli tombe, plis probab apartir apepre $1." },

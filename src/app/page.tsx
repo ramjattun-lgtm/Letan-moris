@@ -10,6 +10,7 @@ import type { Forecast } from "@/lib/weather/types";
 import { assessDay } from "@/lib/weather/intelligence/decision-engine.service";
 import { addDays, nowMU, todayMU } from "@/lib/time";
 import { OfficialBanner } from "@/components/OfficialBanner";
+import { HomeCyclone } from "@/components/HomeCyclone";
 import { InterestsPicker } from "@/components/Interests";
 import { TrustBadges } from "@/components/TrustBadges";
 import { HeavyRainCard } from "@/components/HeavyRainCard";
@@ -44,6 +45,7 @@ export default function Home() {
       <LastRefreshed savedAt={api.savedAt} dataAt={f?.provenance.retrievedAt} loading={api.loading} stale={!!api.error && !!f} onRefresh={api.reload} />
       <StaleBanner dataAt={f?.provenance.retrievedAt} loading={api.loading} onRefresh={api.reload} />
       <OfficialBanner />
+      <HomeCyclone />
       {/* The place picker sits inside the Alerts section, so new visitors set their place (and location permission) first. */}
       {f ? <AlertsPanel f={f} /> : <LocationPicker setup />}
       <AboutBanner />
