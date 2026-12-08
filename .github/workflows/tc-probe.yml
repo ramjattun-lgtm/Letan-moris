@@ -1,0 +1,38 @@
+name: tc-probe
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: ECMWF TC tracks listing
+        run: |
+          curl -sS -m 60 "https://ecmwf-static-datasets.s3.amazonaws.com/?list-type=2&prefix=tropical-cyclone-tracks/2026/12/" | grep -o "<Key>[^<]*</Key>" | tail -6
+      - name: GEFS tracker listing
+        run: |
+          d=$(date -u +%Y%m%d)
+          for h in 00 06 12 18; do echo "== $h"; curl -sS -m 60 "https://nomads.ncep.noaa.gov/pub/data/nccf/com/ens_tracker/prod/gefs.$d/$h/" | grep -o 'href="[^"]*"' | head -8; done
+          curl -sS -m 60 "https://nomads.ncep.noaa.gov/pub/data/nccf/com/ens_tracker/prod/gefs.$d/00/pgrb2ap5/" | grep -o 'href="[^"]*"' | head -5
+      - name: Decode latest ECMWF file
+        run: |
+          pip install -q eccodes pdbufr 2>&1 | tail -1
+          key=$(curl -sS "https://ecmwf-static-datasets.s3.amazonaws.com/?list-type=2&prefix=tropical-cyclone-tracks/2026/12/" | grep -o "<Key>[^<]*</Key>" | sed 's/<[^>]*>//g' | grep 360h | tail -1)
+          echo "file: $key"
+          curl -sS -o t.bufr "https://ecmwf-static-datasets.s3.amazonaws.com/$key"; ls -la t.bufr
+          python3 - <<'PY'
+          import eccodes
+          f=open("t.bufr","rb"); n=0
+          while True:
+              h=eccodes.codes_bufr_new_from_file(f)
+              if h is None: break
+              n+=1
+              eccodes.codes_set(h,"unpack",1)
+              if n<=3:
+                  for k in ["stormIdentifier","longStormName","numberOfSubsets"]:
+                      try: print(k, eccodes.codes_get(h,k))
+                      except Exception as e: print(k,"?",e)
+              else:
+                  try: print(n, eccodes.codes_get(h,"stormIdentifier"), eccodes.codes_get(h,"longStormName"))
+                  except Exception: pass
+              eccodes.codes_release(h)
+          print("messages", n)
+          PY
