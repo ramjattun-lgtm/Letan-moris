@@ -15,6 +15,9 @@ jobs:
             curl -sS -L -m 90 -o f.json -w "HTTP %{http_code} in %{time_total}s, %{size_download} bytes\n" "https://letanmoris.vercel.app/api/forecast?loc=triolet"
             jq -c '{loc: .locationId, retrievedAt: .provenance.retrievedAt, first: .daily[0].date, current: .current.time, err: .error, msg: .message}' f.json 2>/dev/null || head -c 300 f.json
           done
+      - name: Cyclones summary
+        run: |
+          curl -sS -m 60 "https://letanmoris.vercel.app/api/cyclones" | jq -c '{ok, message, systems: [.systems[] | {name, distanceKm, maxWindKmh, pts: ((.track.points // []) | length), cone: ((.track.cone // []) | length), closest}]}' || true
       - name: Ensemble keys
         run: |
           curl -sS -m 60 "https://ensemble-api.open-meteo.com/v1/ensemble?latitude=-20.06&longitude=57.55&hourly=precipitation&models=ecmwf_ifs025,gfs025,icon_seamless&forecast_days=1" | jq -r '.hourly | keys[]' | sed -n '1,4p;40,44p;$p' || true
