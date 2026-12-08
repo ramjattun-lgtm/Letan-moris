@@ -1,6 +1,10 @@
 // Kreol Morisien (beta) for the key updates. Anything missing falls back to French.
 // Spelling follows common Morisien usage; please report corrections.
 export const MFE: Record<string, string> = {
+  "Low": "Feb",
+  "Moderate": "Modere",
+  "High": "Ot",
+  "rain upstream, not river levels": "lapli lao, pa nivo larivier",
   "very likely": "tre probab",
   "likely": "probab",
   "possible": "posib",

@@ -118,6 +118,11 @@ export const PATTERNS: Pattern[] = [
   { re: r(`The ground upstream is soaked after about ${N} mm in the past 3 days, so the river can rise with less rain than usual\\.`), fr: "Le sol en amont est détrempé après environ $1 mm ces 3 derniers jours : la rivière peut monter avec moins de pluie que d'habitude.", mfe: "Later lao tranpe net apre apepre $1 mm dan 3 dernie zour: larivier kapav monte avek mwins lapli ki dabitid." },
   { re: r(`The ground upstream is already wet after about ${N} mm in the past 3 days, so the river can rise with less rain than usual\\.`), fr: "Le sol en amont est déjà mouillé après environ $1 mm ces 3 derniers jours : la rivière peut monter avec moins de pluie que d'habitude.", mfe: "Later lao deza mouye apre apepre $1 mm dan 3 dernie zour: larivier kapav monte avek mwins lapli ki dabitid." },
   { re: r(`The ground upstream is (soaked|already wet) after about ${N} mm in the past 3 days: heavy rain would make the river rise faster than usual\\.`), fr: "Le sol en amont est $1 après environ $2 mm ces 3 derniers jours : une forte pluie ferait monter la rivière plus vite que d'habitude.", mfe: "Later lao $1 apre apepre $2 mm dan 3 dernie zour: enn gro lapli ti pou fer larivier monte pli vit ki dabitid." },
+  { re: r(`All ${N} rivers: low\\. No heavy rain over the hills\\.`), fr: "Les $1 rivières : faible. Pas de forte pluie sur les hauteurs.", mfe: "Tou le $1 larivier: feb. Pena gro lapli lor bann lao." },
+  { re: r(`${N} of ${N} rivers raised\\.`), fr: "$1 rivières sur $2 en hausse.", mfe: "$1 larivier lor $2 inn monte." },
+  { re: r(`High: (.+)\\.`), fr: "Élevé : $1.", mfe: "Ot: $1." },
+  { re: r(`Moderate: (.+)\\.`), fr: "Modéré : $1.", mfe: "Modere: $1." },
+  { re: r(`Your place is downstream of (.+)\\.`), fr: "Votre lieu est en aval de $1.", mfe: "Ou landrwa an-ba $1." },
   // Chances in plain words ("low, about 1 in 8").
   { re: r(`Chance of rain in the next 6 hours: ${N}% \\((.+?)\\)\\.`), fr: "Risque de pluie dans les 6 prochaines heures : $1 % ($2).", mfe: "Sans lapli dan 6 prosinn erdtan: $1% ($2)." },
   { re: r(`If it rains, most likely from about ${T}\\.`), fr: "S'il pleut, ce sera probablement à partir de $1 environ.", mfe: "Si lapli tombe, plis probab apartir apepre $1." },

@@ -13,6 +13,7 @@ import { OfficialBanner } from "@/components/OfficialBanner";
 import { InterestsPicker } from "@/components/Interests";
 import { TrustBadges } from "@/components/TrustBadges";
 import { HeavyRainCard } from "@/components/HeavyRainCard";
+import { RiverSummary } from "@/components/RiverSummary";
 import { RecentCard } from "@/components/RecentCard";
 import { CommunityCard } from "@/components/CommunityCard";
 import { ReservoirSummary } from "@/components/ReservoirSummary";
@@ -63,6 +64,7 @@ export default function Home() {
             <NextSixHours f={f} />
             <RecentCard />
             <HeavyRainCard />
+            <RiverSummary />
             {editing && <InterestsPicker onDone={() => setEditing(false)} />}
             {/* After 17:00 there is little daytime left: show tomorrow's plan instead. Never recommend hours that have passed. */}
             {Number(nowMU().slice(11, 13)) >= 17 ? (
