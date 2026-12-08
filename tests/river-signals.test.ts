@@ -65,3 +65,18 @@ describe("River watch: extra signals", () => {
     expect(tr("Heavy rain reported upstream in the last hour: Curepipe.", {}, "fr")).toBe("Fortes pluies signalées en amont dans la dernière heure : Curepipe.");
   });
 });
+
+import { parseTrack } from "@/lib/weather/providers/gdacs.provider";
+describe("Cyclone track from GDACS line pieces", () => {
+  it("joins pieces into past and forecast around the current position", () => {
+    // TEST DATA ONLY, shaped like GDACS: pieces in any order, one centroid point.
+    const seg = (a: number[], b: number[]) => ({ type: "Feature", properties: { Class: "Line_Line_0" }, geometry: { type: "LineString", coordinates: [a, b] } });
+    const raw = { features: [
+      { type: "Feature", properties: { Class: "Point_Centroid" }, geometry: { type: "Point", coordinates: [80.4, -7.1] } },
+      seg([70.1, -13.7], [68.5, -15]), seg([82.2, -6.2], [81.3, -6.5]), seg([80.4, -7.1], [75.3, -10.5]), seg([81.3, -6.5], [80.4, -7.1]), seg([75.3, -10.5], [70.1, -13.7]),
+    ] };
+    const t = parseTrack(raw);
+    expect(t.points.map((p) => p.lon)).toEqual([82.2, 81.3, 80.4, 75.3, 70.1, 68.5]);
+    expect(t.points.map((p) => p.observed)).toEqual([true, true, true, false, false, false]);
+  });
+});

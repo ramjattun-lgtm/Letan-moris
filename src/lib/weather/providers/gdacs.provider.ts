@@ -191,7 +191,57 @@ export function parseTrack(raw: unknown): StormTrack {
     }
   }
   out.points.sort((a, b) => (a.time ?? "").localeCompare(b.time ?? ""));
+  // Some events give the path only as short line pieces (past + forecast) and one "centroid" point.
+  // Join the pieces into one path; vertices up to the current position are the past track, the rest the forecast.
+  if (out.points.length <= 1 && out.lines.length > 1) {
+    const path = chainSegments(out.lines);
+    if (path.length > 2) {
+      const now = out.points[0];
+      let k = path.length - 1;
+      if (now) {
+        let best = Infinity;
+        path.forEach(([lon, lat], i) => {
+          const d = (lon - now.lon) ** 2 + (lat - now.lat) ** 2;
+          if (d < best) [best, k] = [d, i];
+        });
+      }
+      out.points = path.map(([lon, lat], i) => ({ lat, lon, time: i === k && now ? now.time : null, observed: i <= k, windKmh: i === k && now ? now.windKmh : null }));
+    }
+  }
   return out;
+}
+
+/** Join two-point line pieces [from, to] into one ordered path (oldest first). */
+export function chainSegments(lines: Feature[]): [number, number][] {
+  const segs: [number, number][][] = [];
+  for (const f of lines) {
+    const g = f.geometry;
+    const parts = g?.type === "LineString" ? [g.coordinates] : g?.type === "MultiLineString" ? g.coordinates : [];
+    for (const c of parts) if (c.length >= 2) segs.push(c.map(([x, y]) => [x, y] as [number, number]));
+  }
+  if (!segs.length) return [];
+  const key = ([x, y]: [number, number]) => `${x.toFixed(2)},${y.toFixed(2)}`;
+  const ends = new Set(segs.map((s) => key(s[s.length - 1])));
+  const left = [...segs];
+  // Start from a piece whose beginning is no other piece's end.
+  let i = Math.max(0, left.findIndex((s) => !ends.has(key(s[0]))));
+  const path: [number, number][] = [...left.splice(i, 1)[0]];
+  while (left.length) {
+    const tail = path[path.length - 1];
+    i = left.findIndex((s) => key(s[0]) === key(tail));
+    if (i < 0) {
+      // A gap: continue with the nearest piece start.
+      let best = Infinity;
+      left.forEach((s, j) => {
+        const d = (s[0][0] - tail[0]) ** 2 + (s[0][1] - tail[1]) ** 2;
+        if (d < best) [best, i] = [d, j];
+      });
+      if (best > 25) break; // more than ~5° away: not the same path
+    }
+    const s = left.splice(i, 1)[0];
+    path.push(...(key(s[0]) === key(tail) ? s.slice(1) : s));
+  }
+  return path;
 }
 
 /** Closest approach of the storm centre to a place, interpolating hourly between timed points. */
