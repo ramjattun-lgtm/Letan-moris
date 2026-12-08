@@ -38,7 +38,12 @@ function fc(features: Feature[]): FeatureCollection {
 }
 
 /** Past track (solid), forecast track (dashed), forecast cone and wind areas for each active system. */
-export function CycloneMap({ systems, compact = false }: { systems: ActiveSystem[]; compact?: boolean }) {
+export interface EnsembleOverlay {
+  paths: { model: string; coords: [number, number][] }[];
+  mean: { lat: number; lon: number }[];
+}
+
+export function CycloneMap({ systems, compact = false, ensemble = [] }: { systems: ActiveSystem[]; compact?: boolean; ensemble?: EnsembleOverlay[] }) {
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -76,6 +81,15 @@ export function CycloneMap({ systems, compact = false }: { systems: ActiveSystem
         new maplibregl.Marker({ color: "#D9480F" }).setLngLat([s.lon, s.lat]).setPopup(new maplibregl.Popup().setText(`${s.name} — latest position`)).addTo(map);
         dates.push(...pathDates(points, s.fromDate));      }
 
+      // Our analysis: every forecast run as a thin line (European blue, American purple) and their average path.
+      const runs: Feature[] = [];
+      const means: Feature[] = [];
+      for (const e of ensemble) {
+        for (const p of e.paths) if (p.coords.length > 1) runs.push({ type: "Feature", properties: { gefs: p.model.startsWith("GEFS") ? 1 : 0 }, geometry: { type: "LineString", coordinates: p.coords } });
+        if (e.mean.length > 1) means.push({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: e.mean.map((m) => [m.lon, m.lat]) } });
+      }
+      map.addSource("runs", { type: "geojson", data: fc(runs) });
+      map.addLayer({ id: "runs", type: "line", source: "runs", paint: { "line-color": ["case", ["==", ["get", "gefs"], 1], "#7C3AED", "#2563EB"], "line-width": 1, "line-opacity": 0.28 } });
       map.addSource("hist", { type: "geojson", data: fc(hist) });
       map.addLayer({ id: "hist", type: "line", source: "hist", paint: { "line-color": "#7F94A3", "line-width": 2, "line-opacity": 0.7, "line-dasharray": [1, 1] } });
       map.addSource("cone", { type: "geojson", data: fc(cone) });
@@ -88,6 +102,8 @@ export function CycloneMap({ systems, compact = false }: { systems: ActiveSystem
       map.addLayer({ id: "past", type: "line", source: "past", paint: { "line-color": "#0B2A3C", "line-width": 3 } });
       map.addSource("fut", { type: "geojson", data: fc(fut) });
       map.addLayer({ id: "fut", type: "line", source: "fut", paint: { "line-color": "#D9480F", "line-width": 3, "line-dasharray": [2, 1.5] } });
+      map.addSource("means", { type: "geojson", data: fc(means) });
+      map.addLayer({ id: "means", type: "line", source: "means", paint: { "line-color": "#1D4ED8", "line-width": 3, "line-dasharray": [0.5, 1.5] }, layout: { "line-cap": "round" } });
       map.addSource("pts", { type: "geojson", data: fc(pts) });
       map.addLayer({ id: "pts", type: "circle", source: "pts", paint: { "circle-radius": 4, "circle-color": ["case", ["==", ["get", "observed"], 1], "#0B2A3C", "#D9480F"], "circle-stroke-color": "#fff", "circle-stroke-width": 1.5 } });
 
@@ -131,7 +147,7 @@ export function CycloneMap({ systems, compact = false }: { systems: ActiveSystem
       map.on("zoomend", placeDates);
     });
     return () => map.remove();
-  }, [systems, compact]);
+  }, [systems, compact, ensemble]);
 
   return <div ref={box} className={`${compact ? "h-64" : "h-[55vh] min-h-80"} w-full overflow-hidden rounded-3xl`} role="img" aria-label={tr("Map of the storm's past track, forecast track and uncertainty cone")} />;
 }

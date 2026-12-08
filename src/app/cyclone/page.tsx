@@ -24,6 +24,8 @@ function when(iso: string | null) {
 }
 
 import { EMERGENCY_NUMBERS, EMERGENCY_SOURCE } from "@/data/emergency";
+import { TcAnalysisBox } from "@/components/TcAnalysisBox";
+import type { TcAnalysis } from "@/lib/weather/intelligence/tc-ensemble.service";
 import { cycloneMode } from "@/lib/weather/intelligence/cyclone-mode.service";
 import { Checklist } from "@/components/CycloneChecklist";
 import { tr } from "@/lib/i18n";
@@ -38,6 +40,8 @@ export default function CyclonePage() {
   const tc = useApi<CycloneStatus>(ready ? "/api/cyclones" : null);
   const ascat = useApi<{ pass: { layer: string; time: string; coverage: number } | null; image?: string; legend?: string }>(ready ? "/api/ascat" : null);
   const systems = tc.data?.systems ?? [];
+  const tca = useApi<{ analyses: (TcAnalysis & { systemId: string })[] }>(ready && systems.length ? "/api/tc-analysis" : null, { refreshMin: 30 });
+  const analyses = tca.data?.analyses ?? [];
   const nearest = systems[0];
   const myClosest = nearest?.closest?.[location.island] ?? null;
   const isNear = !!nearest && (myClosest ? myClosest.km : Math.min(nearest.distanceKm.mauritius, nearest.distanceKm.rodrigues)) <= NEAR_KM;
@@ -108,7 +112,7 @@ export default function CyclonePage() {
         ) : (
           <>
           <div className="mt-3">
-            <CycloneMap systems={systems} />
+            <CycloneMap systems={systems} ensemble={analyses} />
             <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted dark:text-slate-400">
               <span><span className="mr-1 inline-block h-0.5 w-5 bg-navy align-middle dark:bg-white" />{tr("Past track")}</span>
               <span><span className="mr-1 inline-block w-5 border-t-2 border-dashed border-[#D9480F] align-middle" />{tr("Forecast track")}</span>
@@ -122,6 +126,7 @@ export default function CyclonePage() {
             {systems.map((s) => (
               <li key={s.id} className="rounded-2xl bg-mist p-3 dark:bg-white/5">
                 <p className="text-lg font-bold">{tr(s.name)}</p>
+                {analyses.find((x) => x.systemId === s.id) && <TcAnalysisBox a={analyses.find((x) => x.systemId === s.id)!} island={location.island === "rodrigues" ? "rodrigues" : "mauritius"} />}
                 <p className="text-sm">
                   {tr("About")} <strong>{tr(s.distanceKm.mauritius.toLocaleString())} {tr("km")} {tr(s.bearingFrom.mauritius)}</strong> {tr("of Mauritius · about")}{" "}
                   <strong>{tr(s.distanceKm.rodrigues.toLocaleString())} {tr("km")} {tr(s.bearingFrom.rodrigues)}</strong> {tr("of Rodrigues")}

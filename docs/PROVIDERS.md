@@ -57,3 +57,11 @@ Candidates evaluated for later: Open-Meteo ensemble API (confidence), ECMWF open
 - Sea temperature `eps:osisaf_avhrr_l3_sst` (OSI SAF, Metop AVHRR, twice a day) via GetFeatureInfo: the nearest pixel with quality level 3+ within ~20 km of the beach. Shown beside the model value on Beach & Sea.
 - ASCAT sea winds `eps:m01_ascat_wind` / `eps:m03_ascat_wind` (Metop-B/C): latest pass covering 50–66°E, 14–26°S, as a picture on the Cyclone page.
 - Not used: RDT thunderstorms (0° disc only), MTG lightning (stops west of Mauritius).
+
+## Cyclone forecast runs (our own analysis)
+- **ECMWF ensemble tropical cyclone tracks** — 51 runs, 4 times a day, free (CC BY 4.0), public S3 `ecmwf-static-datasets/tropical-cyclone-tracks/` (BUFR). Attribution: "Contains ECMWF data, CC BY 4.0".
+- **NOAA GEFS ensemble tracks** — 31 runs, ATCF text from NOMADS `ens_tracker/prod/gefs.YYYYMMDD/HH/tctrack/` (basin code SI). US public domain.
+- Decoded every 3 h by `.github/workflows/tc-ensemble.yml` (`scripts/tc/decode_tracks.py`) into `tc/latest.json` on the `data` branch (no deploy: see `vercel.json`). The site reads it from raw.githubusercontent.com in `/api/tc-analysis`.
+- Analysis (`tc-ensemble.service.ts`): storms matched by position; % of runs whose centre passes within 150 / 300 km of each island; typical closest distance and time; run spread at 3 days (agreement); ECMWF vs GEFS average paths at 3 days.
+- Model wind speeds are not shown: these runs underestimate the strength of small intense cyclones. Track only.
+- Always labelled "our reading of computer models, not an official forecast; only MMS issues warnings".

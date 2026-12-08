@@ -128,6 +128,18 @@ export const PATTERNS: Pattern[] = [
   { re: r(`Maximum winds about ${N} km/h\\.`), fr: "Vents maximaux d'environ $1 km/h.", mfe: "Divan maximom apepre $1 km/h." },
   { re: r(`Closest forecast approach to (Mauritius|Rodrigues): about ([\\d,. ]+) km (\\S+)(?: around (.+?) ${T})?\\.`), fr: "Passage le plus proche prévu de $1 : environ $2 km au $3[[ vers $4 $5]].", mfe: "Pli pre ki li pou pas kot $1: apepre $2 km $3[[ vers $4 $5]]." },
   { re: r(`${N} active tropical systems`), fr: "$1 systèmes tropicaux actifs", mfe: "$1 sistem tropikal aktif" },
+  // Our own cyclone analysis (forecast runs).
+  { re: r(`(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (\\d+) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \\((morning|afternoon|evening)\\)`), fr: "$1 $2 $3 ($4)", mfe: "$1 $2 $3 ($4)" },
+  { re: r(`We looked at ${N} computer forecast runs \\(${N} European ECMWF, ${N} American GEFS\\)\\.`), fr: "Nous avons examiné $1 simulations informatiques ($2 européennes ECMWF, $3 américaines GEFS).", mfe: "Nou finn get $1 similasion lordinater ($2 Eropeen ECMWF, $3 Amerikin GEFS)." },
+  { re: r(`We looked at ${N} computer forecast runs \\(${N} (European ECMWF|American GEFS)\\)\\.`), fr: "Nous avons examiné $1 simulations informatiques ($2 $3).", mfe: "Nou finn get $1 similasion lordinater ($2 $3)." },
+  { re: r(`Most runs move (.+?) towards the (.+?) over the next ${N} days\\.`), fr: "La plupart des simulations emmènent $1 vers le $2 dans les $3 prochains jours.", mfe: "Laplipar similasion amenn $1 ver $2 dan $3 prosinn zour." },
+  { re: r(`(Mauritius|Rodrigues): none of the runs bring the centre within 300 km\\.`), fr: "$1 : aucune simulation n'amène le centre à moins de 300 km.", mfe: "$1: okenn similasion pa amenn sant-la pli pre ki 300 km." },
+  { re: r(`(Mauritius|Rodrigues): ${N}% of runs bring the centre within 300 km, ${N}% within 150 km\\.`), fr: "$1 : $2 % des simulations amènent le centre à moins de 300 km, $3 % à moins de 150 km.", mfe: "$1: $2% similasion amenn sant-la pli pre ki 300 km, $3% pli pre ki 150 km." },
+  { re: r(`Typical closest distance about ([\\d,]+) km, around (.+?)\\.`), fr: "Distance la plus proche habituelle : environ $1 km, vers $2.", mfe: "Distans pli pre abitiel: apepre $1 km, vers $2." },
+  { re: r(`Typical closest distance about ([\\d,]+) km by (.+?)\\.`), fr: "Distance la plus proche habituelle : environ $1 km d'ici $2.", mfe: "Distans pli pre abitiel: apepre $1 km ziska $2." },
+  { re: r(`Typical closest distance about ([\\d,]+) km\\.`), fr: "Distance la plus proche habituelle : environ $1 km.", mfe: "Distans pli pre abitiel: apepre $1 km." },
+  { re: r(`The European and American models differ: their average paths are about ([\\d,]+) km apart in 3 days\\.`), fr: "Les modèles européen et américain divergent : leurs trajectoires moyennes sont à environ $1 km l'une de l'autre dans 3 jours.", mfe: "Model Eropeen ek Amerikin pa dakor: zot simin mwayen apepre $1 km apar dan 3 zour." },
+  { re: r(`${N}% of runs within 300 km`), fr: "$1 % des simulations à moins de 300 km", mfe: "$1% similasion pli pre ki 300 km" },
   // Chances in plain words ("low, about 1 in 8").
   { re: r(`Chance of rain in the next 6 hours: ${N}% \\((.+?)\\)\\.`), fr: "Risque de pluie dans les 6 prochaines heures : $1 % ($2).", mfe: "Sans lapli dan 6 prosinn erdtan: $1% ($2)." },
   { re: r(`If it rains, most likely from about ${T}\\.`), fr: "S'il pleut, ce sera probablement à partir de $1 environ.", mfe: "Si lapli tombe, plis probab apartir apepre $1." },

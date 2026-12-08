@@ -9,6 +9,8 @@ import type { CycloneStatus } from "@/lib/weather/providers/gdacs.provider";
 import { dayLabel, hhmm } from "@/lib/time";
 import { utcToMU } from "@/lib/weather/intelligence/storm-impact.service";
 import { tr } from "@/lib/i18n";
+import { TcAnalysisBox } from "./TcAnalysisBox";
+import type { TcAnalysis } from "@/lib/weather/intelligence/tc-ensemble.service";
 
 const CycloneMap = dynamic(() => import("./CycloneMap").then((m) => m.CycloneMap), { ssr: false, loading: () => <Skeleton className="h-64" /> });
 
@@ -19,6 +21,8 @@ export function HomeCyclone() {
   const { island, ready } = useAppState();
   const api = useApi<CycloneStatus>(ready ? "/api/cyclones" : null, { refreshMin: 15 });
   const systems = api.data?.systems ?? [];
+  const tca = useApi<{ analyses: (TcAnalysis & { systemId: string })[] }>(ready && systems.length ? "/api/tc-analysis" : null, { refreshMin: 30 });
+  const analyses = tca.data?.analyses ?? [];
   if (!systems.length) return null;
   const nearest = systems[0];
   const isl = island === "rodrigues" ? "rodrigues" : "mauritius";
@@ -40,13 +44,14 @@ export function HomeCyclone() {
         </p>
       )}
       <div className="mt-3">
-        <CycloneMap systems={systems} compact />
+        <CycloneMap systems={systems} compact ensemble={analyses} />
       </div>
       <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted dark:text-slate-400">
         <span><span className="font-bold text-navy dark:text-white">━</span> {tr("past track")}</span>
         <span><span className="font-bold text-[#D9480F]">┅</span> {tr("forecast track")}</span>
         <span><span className="inline-block h-2.5 w-3 rounded-sm bg-[#F2A541]/40 align-middle" /> {tr("uncertainty cone")}</span>
       </p>
+      {analyses.find((x) => x.systemId === nearest.id) && <TcAnalysisBox a={analyses.find((x) => x.systemId === nearest.id)!} island={isl} />}
       <p className="mt-2 text-sm">
         <strong>{tr("Always check Mauritius Meteorological Services (MMS)")}</strong> {tr("for official cyclone warnings.")}
       </p>

@@ -35,7 +35,12 @@ def latest_ecmwf_key():
         m = re.search(r"_(\d{8}T\d{6}Z)_", k)
         return m.group(1) if m else ""
     keys = sorted(set(keys), key=lambda k: (base(k), "360h" in k))
-    return keys[-1] if keys else None, base(keys[-1]) if keys else None
+    if not keys: return None, None
+    # Prefer the latest 15-day run (00/12 UTC) unless a 6-day run is more than 12 hours newer.
+    newest = dt.datetime.strptime(base(keys[-1]), "%Y%m%dT%H%M%SZ")
+    long = [k for k in keys if "360h" in k and newest - dt.datetime.strptime(base(k), "%Y%m%dT%H%M%SZ") <= dt.timedelta(hours=12)]
+    k = long[-1] if long else keys[-1]
+    return k, base(k)
 
 def decode_ecmwf(path, base):
     import eccodes
