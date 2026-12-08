@@ -11,7 +11,7 @@ import { ago, formatUtcAsMU } from "@/lib/time";
 import { tr } from "@/lib/i18n";
 import { RadarPill, type RadarState } from "@/components/RadarPill";
 
-type RiverItem = RiverAssessment & { id: string; name: string; downstream: string[]; downstreamText: string; upstreamText: string; floodSites: string[]; outings: string[] };
+type RiverItem = RiverAssessment & { id: string; name: string; downstream: string[]; downstreamText: string; upstreamText: string; floodSites: string[]; outings: string[]; evidence?: string[] };
 
 const TONE = { high: "bg-[#D9480F] text-white", moderate: "bg-coral text-navy", low: "bg-teal/15 text-teal-ink dark:text-teal-soft" } as const;
 const LABEL = { high: "High", moderate: "Moderate", low: "Low" } as const;
@@ -28,7 +28,7 @@ export default function RiversPage() {
       <p className="mb-3 text-sm text-muted dark:text-slate-400">{tr("Is heavy rain falling upstream? Our rivers are short and steep: they can rise within an hour of heavy rain in the hills — even when it is dry in the towns below.")}</p>
 
       <div className="mb-3 rounded-2xl border-2 border-[#C92A2A] bg-[#FFF0F0] p-3 text-sm text-[#A61E1E] dark:bg-[#3A1212] dark:text-[#FFB4B4]">
-        <strong>{tr("Rain upstream, not river levels.")}</strong> {tr("We estimate rain over each river's upper catchment from the forecast and, when it is live, the Mauritius radar. There is no public live river-level data, so we cannot show how high the water is.")}
+        <strong>{tr("Rain upstream, not river levels.")}</strong> {tr("We estimate rain over each river's upper catchment from the forecast, 122 forecast runs, the satellite rain estimate, people's reports and how wet the ground already is (and the Mauritius radar when it is live). There is no public live river-level data, so we cannot show how high the water is.")}
       </div>
       <RadarPill radar={d?.radar ?? (d ? { status: "off", frameTime: null, reason: "Radar not available." } : null)} />
 
@@ -56,6 +56,13 @@ export default function RiversPage() {
                   <p className="mt-1 text-sm">
                     {tr("Upstream rain: last 3 h")} <strong>{r.past3h ?? "—"} {tr("mm")}</strong> {tr("· next 3 h")} <strong>{r.next3h ?? "—"} {tr("mm")}</strong> {tr("· next 6 h")} {r.next6h ?? "—"} {tr("mm")}
                   </p>
+                  {r.evidence && r.evidence.length > 0 && (
+                    <ul className="mt-2 space-y-1 rounded-xl bg-sky-500/10 p-2 text-sm text-sky-800 ring-1 ring-sky-500/30 dark:bg-sky-400/10 dark:text-sky-100">
+                      {r.evidence.map((e) => (
+                        <li key={e}>• {tr(e)}</li>
+                      ))}
+                    </ul>
+                  )}
                   <p className="mt-1 text-sm">
                     {tr("Downstream:")} {tr(r.downstreamText)}
                     {mine ? <strong className="ml-1 text-[#A61E1E] dark:text-[#FFB4B4]">{tr("(your place)")}</strong> : ""}

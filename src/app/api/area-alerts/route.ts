@@ -3,23 +3,13 @@ import { getRainHistory } from "@/lib/weather/providers/open-meteo.provider";
 import { ALERT_AREAS, ALERT_FOOTER, areaTopic, hazardAlerts, quakeAlert, radarAlerts, rainAlert, riverAlerts, thunderForecastAlerts, type AreaAlert } from "@/lib/community/area-alerts";
 import { getJson } from "@/lib/weather/providers/open-meteo.provider";
 import { notableQuakes, type Quake, type UsgsFeature } from "@/lib/weather/intelligence/quake.service";
-import { NTFY_BASE, parseReports, TOPIC, type Report } from "@/lib/community/lapli";
-import { dbEnabled, recentReports } from "@/lib/community/db.server";
+import { communityReports } from "@/lib/community/reports.server";
 import { getRiverWatch } from "@/lib/weather/intelligence/river-watch.server";
 import { latestRadar } from "@/lib/weather/providers/radar.provider";
 import { getProvider } from "@/lib/weather/services/provider-selection.service";
 
 export const dynamic = "force-dynamic";
 
-async function communityReports(): Promise<Report[]> {
-  try {
-    if (dbEnabled()) return await recentReports();
-    const res = await fetch(`${NTFY_BASE}/${TOPIC}/json?poll=1&since=180m`, { cache: "no-store", signal: AbortSignal.timeout(8000) });
-    return res.ok ? parseReports(await res.text()) : [];
-  } catch {
-    return [];
-  }
-}
 
 async function quakes(): Promise<Quake[]> {
   try {

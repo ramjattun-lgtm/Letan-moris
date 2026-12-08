@@ -205,3 +205,32 @@ export async function latestAscat(): Promise<{ layer: string; time: string; cove
   const best = found.sort((a, b) => b.t - a.t)[0];
   return { layer: best.layer, time: iso(best.t), coverage: Math.round(best.coverage * 100) };
 }
+
+/** One H63 image over a whole island: read the satellite rain rate at any point inside (strongest within ~3 km). */
+export async function h63Field(bbox: [number, number, number, number], nowSec = Math.floor(Date.now() / 1000)): Promise<{ frameTime: number; rateAt: (p: { lat: number; lon: number }) => number | null } | null> {
+  const dim = await layerTimes(H63_LAYER).catch(() => null);
+  if (!dim) return null;
+  const t = Math.floor(dim.end / 1000);
+  if (nowSec - t > 75 * 60) return null;
+  const [s, w, n, e] = bbox;
+  const W = Math.max(8, Math.round((e - w) * 100)); // ~1 km pixels
+  const H = Math.max(8, Math.round((n - s) * 100));
+  const png = await getPng(mapUrl(H63_LAYER, bbox, W, H, dim.end)).catch(() => null);
+  if (!png) return null;
+  return {
+    frameTime: t,
+    rateAt: ({ lat, lon }) => {
+      const cx = Math.round(((lon - w) / (e - w)) * (W - 1));
+      const cy = Math.round(((n - lat) / (n - s)) * (H - 1));
+      let rate: number | null = null;
+      for (let y = cy - 3; y <= cy + 3; y++)
+        for (let x = cx - 3; x <= cx + 3; x++) {
+          if (x < 0 || y < 0 || x >= W || y >= H) continue;
+          const i = (y * W + x) * 4;
+          const v = h63Rate(png.data[i], png.data[i + 1], png.data[i + 2], png.data[i + 3]);
+          if (v !== null) rate = Math.max(rate ?? 0, v);
+        }
+      return rate ?? 0;
+    },
+  };
+}

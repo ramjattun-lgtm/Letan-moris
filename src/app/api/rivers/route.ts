@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
     const rivers = await getRiverWatch(island, frame);
     const radar = island === "rodrigues" ? { status: "outside", frameTime: null, reason: "No radar covers Rodrigues." } : frame?.status === "live"
           ? { status: "live", frameTime: frame.frameTime, reason: frame.reason }
-          : { status: "off", frameTime: null, reason: `${frame?.status === "satellite" ? "River watch uses the radar only: the satellite estimate is too rough to raise river levels. " : ""}${frame?.reason ?? "Radar not available."}`.trim() };
+          : { status: "off", frameTime: null, reason: `${frame?.reason ?? "Radar not available."} River watch uses the satellite rain estimate instead (it can raise a river to Moderate, not High).`.trim() };
     return ok({ island, rivers, radar, retrievedAt: new Date().toISOString() }, 300);
   } catch (e) {
     return fail(e);

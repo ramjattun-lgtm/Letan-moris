@@ -57,3 +57,32 @@ export function ensembleNext(e: EnsembleRuns, fromHour: string, n = 6): Ensemble
   const half = byHour.find((h) => h.rainedBy >= 50);
   return { models: e.models, runs: runs.length, wetRuns: firstWet.filter((f) => f >= 0).length, byHour, firstHalf: half?.time ?? null };
 }
+
+/** Several places in one request (River watch: one point per river's upper hills). */
+export async function getEnsembleMany(points: { lat: number; lon: number }[]): Promise<EnsembleRuns[]> {
+  if (!points.length) return [];
+  const q = new URLSearchParams({
+    latitude: points.map((p) => p.lat.toFixed(3)).join(","),
+    longitude: points.map((p) => p.lon.toFixed(3)).join(","),
+    hourly: "precipitation",
+    models: ENSEMBLE_MODELS.join(","),
+    timezone: "Indian/Mauritius",
+    forecast_days: "2",
+  });
+  const raw = await getJson(`https://ensemble-api.open-meteo.com/v1/ensemble?${q}`, 3600);
+  return (Array.isArray(raw) ? raw : [raw]).map((r) => parseEnsemble(r as Raw));
+}
+
+/** How many runs bring at least each amount over the next n hours (runs with missing hours are skipped). */
+export function runsAtLeast(e: EnsembleRuns, fromHour: string, n: number, amounts: number[]): { total: number; counts: number[] } | null {
+  const i0 = e.times.indexOf(fromHour);
+  if (i0 < 0 || i0 + n > e.times.length) return null;
+  const sums: number[] = [];
+  for (const run of e.runs) {
+    const xs = run.slice(i0, i0 + n);
+    if (xs.length < n || xs.some((v) => v === null)) continue;
+    sums.push((xs as number[]).reduce((a, b) => a + b, 0));
+  }
+  if (sums.length < 10) return null;
+  return { total: sums.length, counts: amounts.map((a) => sums.filter((x) => x >= a).length) };
+}

@@ -64,3 +64,10 @@ Airports: forecast rain day ≥ 0.5 mm vs rain in ≥ 2 METAR reports; days need
 ## Ensemble forecast runs
 `/api/ensemble?loc=` counts Open-Meteo ensemble runs (ECMWF, GFS, ICON; about 120 runs). A run "brings rain" when it gives 0.5 mm or more in any of the next 6 hours.
 Shown as a 🎲 line under "Next 6 hours". When the runs disagree with the main forecast (≤25% while we say likely, or ≥50% while it looks dry) a short note says so. Hidden when fewer than 10 runs come back.
+
+## River watch: extra signals (Dec 2026)
+Each can only **raise** a river's level, never lower it. The reasons are listed on the river's card.
+- **Wet ground**: rain over the hills in the 3 days before the last 3 hours. 40 mm or more = wet (thresholds × 0.75); 80 mm or more = soaked (× 0.6).
+- **Satellite** (EUMETSAT H63): 7.5 mm/h or more over the upper hills → at least Moderate. Never High on its own (too rough, about 4 km).
+- **People's reports**: "Heavy rain" / "Water on the road" from a place within 6 km of the upper hills in the last hour → at least Moderate. "River rising" near the hills or downstream in the last 3 hours: 1 phone → Moderate, 2 or more phones → High.
+- **Forecast runs** (Open-Meteo ensemble, ~122 runs): 40% or more bring 15 mm in the next 3 hours → Moderate; 40% or more bring 30 mm → High.
