@@ -18,11 +18,6 @@ jobs:
       - name: Cyclones summary
         run: |
           curl -sS -m 60 "https://letanmoris.vercel.app/api/cyclones" | jq -c '{ok, message, systems: [.systems[] | {name, distanceKm, maxWindKmh, pts: ((.track.points // []) | length), cone: ((.track.cone // []) | length), closest}]}' || true
-      - name: GDACS geometry
-        run: |
-          ev=$(curl -sS -m 60 "https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=TC&alertlevel=green;orange;red" | jq -r '[.features[] | select(.properties.name | test("BERTRAND"))][0].properties.url.geometry // empty')
-          echo "url: $ev"
-          [ -n "$ev" ] && curl -sS -m 60 "$ev" | jq -c '.features[] | {t: .geometry.type, c: (if .geometry.type=="LineString" then .geometry.coordinates else null end), p: (.properties | del(.eventname,.name,.fromdate,.todate,.datemodified)) }' | grep -v "Poly_" | cut -c1-400 || true
       - name: Ensemble keys
         run: |
           curl -sS -m 60 "https://ensemble-api.open-meteo.com/v1/ensemble?latitude=-20.06&longitude=57.55&hourly=precipitation&models=ecmwf_ifs025,gfs025,icon_seamless&forecast_days=1" | jq -r '.hourly | keys[]' | sed -n '1,4p;40,44p;$p' || true
