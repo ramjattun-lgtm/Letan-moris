@@ -13,11 +13,12 @@ export function RainChart({ hours }: { hours: HourlyPoint[] }) {
     mm: h.precipitation,
   }));
   return (
-    <div className="h-64 w-full" role="img" aria-label={tr("Chart of hourly rain chance (line) and rain amount (bars)")}>
+    <div className="h-72 w-full" role="img" aria-label={tr("Chart of hourly rain chance (line) and rain amount (bars)")}>
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="rgba(74,91,102,0.18)" vertical={false} />
-          <XAxis dataKey="t" tick={{ fontSize: 11, fill: "#7A8B96" }} interval={5} />
+          {/* Times written vertically so more of them fit: one label every 3 hours. */}
+          <XAxis dataKey="t" tick={{ fontSize: 11, fill: "#7A8B96" }} interval={2} angle={-90} textAnchor="end" dy={4} height={44} />
           <YAxis yAxisId="p" domain={[0, 100]} tick={{ fontSize: 11, fill: "#7A8B96" }} unit="%" />
           <YAxis yAxisId="mm" orientation="right" tick={{ fontSize: 11, fill: "#7A8B96" }} unit="mm" allowDecimals />
           <Tooltip
