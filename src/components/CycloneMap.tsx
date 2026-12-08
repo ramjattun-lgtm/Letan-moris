@@ -11,6 +11,28 @@ import { tr } from "@/lib/i18n";
 
 const STYLE = "https://tiles.openfreemap.org/styles/positron";
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** One label per Mauritius day along the track: "9 Dec". The first point gets the storm's start date. */
+export function pathDates(points: { lat: number; lon: number; time: string | null; observed: boolean }[], fromDate: string | null) {
+  const muDay = (iso: string) => {
+    const z = /Z|[+-]\d\d:?\d\d$/.test(iso) ? iso : `${iso}Z`;
+    const d = new Date(new Date(z).getTime() + 4 * 3600_000); // Mauritius is UTC+4 all year
+    return { key: d.toISOString().slice(0, 10), text: `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}` };
+  };
+  const out: { lat: number; lon: number; text: string; observed: boolean }[] = [];
+  const seen = new Set<string>();
+  points.forEach((p, i) => {
+    const iso = p.time ?? (i === 0 && fromDate ? fromDate : null);
+    if (!iso) return;
+    const day = muDay(iso);
+    if (seen.has(day.key)) return;
+    seen.add(day.key);
+    out.push({ lat: p.lat, lon: p.lon, text: day.text, observed: p.observed });
+  });
+  return out;
+}
+
 function fc(features: Feature[]): FeatureCollection {
   return { type: "FeatureCollection", features };
 }
@@ -34,6 +56,7 @@ export function CycloneMap({ systems, compact = false }: { systems: ActiveSystem
       const hist: Feature[] = [];
       const bounds = new maplibregl.LngLatBounds([MAURITIUS.lon, MAURITIUS.lat], [RODRIGUES.lon, RODRIGUES.lat]);
 
+      const dates: ReturnType<typeof pathDates> = [];
       for (const s of systems) {
         const t = s.track;
         cone.push(...(t?.cone ?? []));
@@ -51,7 +74,7 @@ export function CycloneMap({ systems, compact = false }: { systems: ActiveSystem
         });
         if (!compact) (s.analogues ?? []).forEach((a) => hist.push({ type: "Feature", properties: { name: `${a.name} ${a.season}` }, geometry: { type: "LineString", coordinates: a.path } }));
         new maplibregl.Marker({ color: "#D9480F" }).setLngLat([s.lon, s.lat]).setPopup(new maplibregl.Popup().setText(`${s.name} — latest position`)).addTo(map);
-      }
+        dates.push(...pathDates(points, s.fromDate));      }
 
       map.addSource("hist", { type: "geojson", data: fc(hist) });
       map.addLayer({ id: "hist", type: "line", source: "hist", paint: { "line-color": "#7F94A3", "line-width": 2, "line-opacity": 0.7, "line-dasharray": [1, 1] } });
@@ -85,6 +108,27 @@ export function CycloneMap({ systems, compact = false }: { systems: ActiveSystem
       }
       // Extra room on both sides so the island names are never cut off at the edge.
       map.fitBounds(bounds, { padding: { top: 40, bottom: 40, left: 95, right: 95 }, maxZoom: 6, duration: 0 });
+
+      // Dates along the path (Mauritius time), one per day, only real times from the agencies.
+      // Labels that would overlap another label or an island name are hidden; zoom in to see them all.
+      let dateMarkers: InstanceType<typeof maplibregl.Marker>[] = [];
+      const placeDates = () => {
+        dateMarkers.forEach((m) => m.remove());
+        dateMarkers = [];
+        const taken = [MAURITIUS, RODRIGUES].map((c) => map.project([c.lon, c.lat])).map((p) => ({ x: p.x - 90, y: p.y - 12, w: 180, h: 24 }));
+        for (const d of dates) {
+          const p = map.project([d.lon, d.lat]);
+          const box = { x: p.x + 8, y: p.y - 9, w: 52, h: 18 };
+          if (taken.some((b) => box.x < b.x + b.w && box.x + box.w > b.x && box.y < b.y + b.h && box.y + box.h > b.y)) continue;
+          taken.push(box);
+          const el = document.createElement("div");
+          el.textContent = d.text;
+          el.style.cssText = `background:#fff;color:${d.observed ? "#0B2A3C" : "#C2410C"};font:700 11px Inter,system-ui;padding:1px 6px;border-radius:999px;border:1.5px solid ${d.observed ? "#0B2A3C" : "#D9480F"};white-space:nowrap;pointer-events:none`;
+          dateMarkers.push(new maplibregl.Marker({ element: el, anchor: "left", offset: [8, 0] }).setLngLat([d.lon, d.lat]).addTo(map));
+        }
+      };
+      placeDates();
+      map.on("zoomend", placeDates);
     });
     return () => map.remove();
   }, [systems, compact]);

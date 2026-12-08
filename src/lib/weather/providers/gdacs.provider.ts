@@ -161,7 +161,9 @@ export interface ClosestApproach {
 const isTrue = (v: unknown) => String(v).toLowerCase() === "true" || v === true;
 
 function featureTime(p: Raw): string | null {
-  for (const k of ["trackdate", "polygondate", "datetime", "date", "fromdate"]) {
+  // The "Centroid" point is the latest position: its time is the advisory's "todate", not the storm's start.
+  const keys = String(p.polygonlabel ?? "").toLowerCase() === "centroid" ? ["todate", "trackdate"] : ["trackdate", "polygondate", "datetime", "date", "fromdate"];
+  for (const k of keys) {
     const v = p[k];
     if (typeof v === "string" && !Number.isNaN(Date.parse(v.includes("Z") || v.includes("+") ? v : `${v}Z`))) return new Date(v.includes("Z") || v.includes("+") ? v : `${v}Z`).toISOString();
   }
@@ -172,6 +174,7 @@ function featureTime(p: Raw): string | null {
 export function parseTrack(raw: unknown): StormTrack {
   const features = (raw && typeof raw === "object" && Array.isArray((raw as Raw).features) ? (raw as Raw).features : []) as Feature[];
   const out: StormTrack = { points: [], lines: [], cone: [], windBands: [] };
+  const dated: Record<string, { lat: number; lon: number }[]> = {};
   for (const f of features) {
     const g = f.geometry as Feature["geometry"] | null;
     if (!g) continue;
@@ -188,6 +191,17 @@ export function parseTrack(raw: unknown): StormTrack {
     } else if (g.type === "Polygon" || g.type === "MultiPolygon") {
       if (cls.includes("cone")) out.cone.push(f);
       else out.windBands.push(f);
+      // Wind circles labelled with a date ("09/12 00:00") are centred on the storm at that time.
+      const label = String(p.polygonlabel ?? "");
+      const when = p.polygondate ? String(p.polygondate) : null;
+      if (when && /^\d\d\/\d\d \d\d:\d\d$/.test(label)) {
+        const ring = (g.type === "Polygon" ? g.coordinates[0] : g.coordinates[0]?.[0]) ?? [];
+        if (ring.length > 2) {
+          const xs = ring.map((c) => c[0]), ys = ring.map((c) => c[1]);
+          const c = { lon: (Math.min(...xs) + Math.max(...xs)) / 2, lat: (Math.min(...ys) + Math.max(...ys)) / 2 };
+          (dated[when] ??= []).push(c);
+        }
+      }
     }
   }
   out.points.sort((a, b) => (a.time ?? "").localeCompare(b.time ?? ""));
@@ -207,6 +221,18 @@ export function parseTrack(raw: unknown): StormTrack {
       }
       out.points = path.map(([lon, lat], i) => ({ lat, lon, time: i === k && now ? now.time : null, observed: i <= k, windKmh: i === k && now ? now.windKmh : null }));
     }
+  }
+  // Give a time to the track points that match a dated wind circle (GDACS times are UTC).
+  for (const [when, cs] of Object.entries(dated)) {
+    const c = { lat: cs.reduce((a, x) => a + x.lat, 0) / cs.length, lon: cs.reduce((a, x) => a + x.lon, 0) / cs.length };
+    let best: TrackPoint | null = null;
+    let bd = 1; // within about 1°
+    for (const pt of out.points) {
+      const d = Math.hypot(pt.lat - c.lat, pt.lon - c.lon);
+      if (d < bd) [bd, best] = [d, pt];
+    }
+    const iso = when.endsWith("Z") ? when : `${when}Z`;
+    if (best && !best.time) best.time = iso;
   }
   return out;
 }

@@ -80,3 +80,19 @@ describe("Cyclone track from GDACS line pieces", () => {
     expect(t.points.map((p) => p.observed)).toEqual([true, true, true, false, false, false]);
   });
 });
+
+import { pathDates } from "@/components/CycloneMap";
+describe("Dates on the cyclone path", () => {
+  it("takes forecast times from dated wind circles and the latest time from the advisory", () => {
+    const seg = (a: number[], b: number[]) => ({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: [a, b] } });
+    const circle = (lon: number, lat: number, label: string, date: string) => ({ type: "Feature", properties: { Class: "Poly_Green", polygonlabel: label, polygondate: date }, geometry: { type: "Polygon", coordinates: [[[lon - 1, lat - 1], [lon + 1, lat - 1], [lon + 1, lat + 1], [lon - 1, lat + 1], [lon - 1, lat - 1]]] } });
+    const raw = { features: [
+      { type: "Feature", properties: { polygonlabel: "Centroid", fromdate: "2026-12-03T06:00:00", todate: "2026-12-08T12:00:00" }, geometry: { type: "Point", coordinates: [80.4, -7.1] } },
+      seg([82.2, -6.2], [80.4, -7.1]), seg([80.4, -7.1], [75.3, -10.5]), seg([75.3, -10.5], [70.1, -13.7]),
+      circle(75.3, -10.5, "10/12 00:00", "2026-12-10T00:00:00"), circle(70.1, -13.7, "11/12 12:00", "2026-12-11T12:00:00"),
+    ] };
+    const t = parseTrack(raw);
+    expect(t.points.map((p) => p.time)).toEqual([null, "2026-12-08T12:00:00.000Z", "2026-12-10T00:00:00Z", "2026-12-11T12:00:00Z"]);
+    expect(pathDates(t.points, "2026-12-03T06:00:00").map((d) => d.text)).toEqual(["3 Dec", "8 Dec", "10 Dec", "11 Dec"]);
+  });
+});
