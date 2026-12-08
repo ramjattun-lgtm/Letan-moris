@@ -68,14 +68,23 @@ export function CycloneMap({ systems, compact = false }: { systems: ActiveSystem
       map.addSource("pts", { type: "geojson", data: fc(pts) });
       map.addLayer({ id: "pts", type: "circle", source: "pts", paint: { "circle-radius": 4, "circle-color": ["case", ["==", ["get", "observed"], 1], "#0B2A3C", "#D9480F"], "circle-stroke-color": "#fff", "circle-stroke-width": 1.5 } });
 
-      for (const [name, c] of [["Mauritius", MAURITIUS], ["Rodrigues", RODRIGUES]] as const) {
+      // Each island: a clear dot on its exact position, with its name beside it
+      // (Mauritius to the left, Rodrigues to the right, so the two never cover each other when zoomed out).
+      for (const [name, c, side] of [["Mauritius", MAURITIUS, "right"], ["Rodrigues", RODRIGUES, "left"]] as const) {
         const el = document.createElement("div");
-        el.textContent = name;
-        el.style.cssText = "background:#0FA3A3;color:#fff;font:700 12px Inter,system-ui;padding:3px 8px;border-radius:999px;border:2px solid #fff";
-        new maplibregl.Marker({ element: el }).setLngLat([c.lon, c.lat]).addTo(map);
+        el.style.cssText = `display:flex;align-items:center;gap:4px;flex-direction:${side === "right" ? "row-reverse" : "row"};pointer-events:none`;
+        const dot = document.createElement("span");
+        dot.style.cssText = "width:14px;height:14px;border-radius:50%;background:#0FA3A3;border:3px solid #fff;box-shadow:0 0 0 2px #0B2A3C,0 1px 4px rgba(0,0,0,.4)";
+        const label = document.createElement("span");
+        label.textContent = name;
+        label.style.cssText = "background:#0B2A3C;color:#fff;font:700 12px Inter,system-ui;padding:2px 7px;border-radius:999px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.35)";
+        el.append(dot, label);
+        // The dot (not the label) sits exactly on the island.
+        new maplibregl.Marker({ element: el, anchor: side, offset: [side === "right" ? 10 : -10, 0] }).setLngLat([c.lon, c.lat]).addTo(map);
         bounds.extend([c.lon, c.lat]); // keep both islands in view
       }
-      map.fitBounds(bounds, { padding: 50, maxZoom: 6, duration: 0 });
+      // Extra room on both sides so the island names are never cut off at the edge.
+      map.fitBounds(bounds, { padding: { top: 40, bottom: 40, left: 95, right: 95 }, maxZoom: 6, duration: 0 });
     });
     return () => map.remove();
   }, [systems, compact]);
