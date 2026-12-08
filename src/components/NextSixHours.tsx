@@ -5,6 +5,7 @@ import { nextHours, nextHoursHeadline, rainNowHeadline, type HourRain } from "@/
 import { useRainNow } from "@/lib/client/useRainNow";
 import { useApi } from "@/lib/client/useApi";
 import type { EnsembleNext } from "@/lib/weather/providers/ensemble.provider";
+import { chancePhrase, RUNS_EXPLAINED } from "@/lib/weather/intelligence/chance";
 import { hhmm } from "@/lib/time";
 import { ruleForLocationId } from "@/lib/weather/intelligence/calibration";
 import { useAppState } from "./AppState";
@@ -50,8 +51,9 @@ export function NextSixHours({ f }: { f: Forecast }) {
         <p className="mt-2 rounded-xl bg-sky-500/10 px-3 py-2 text-sm font-semibold text-sky-700 ring-1 ring-sky-500/40 dark:bg-sky-400/15 dark:text-sky-200">
           🎲 {tr(ensembleLine(en, enPct))}
           {/* The runs and the single forecast disagree: say so plainly. */}
-          {hours.some((h) => h.rain === "likely") && enPct <= 25 ? ` ${tr("Most runs keep it dry, so treat the rain as possible rather than likely.")}` : ""}
-          {!hours.some((h) => h.rain !== "dry" && h.rain !== "unknown") && enPct >= 50 ? ` ${tr("Many runs bring rain even though the main forecast looks dry: keep an umbrella handy.")}` : ""}
+          {hours.some((h) => h.rain === "likely") && enPct <= 25 ? ` ${tr("Most of the other forecast runs stay dry, so treat the rain as possible rather than likely.")}` : ""}
+          {!hours.some((h) => h.rain !== "dry" && h.rain !== "unknown") && enPct >= 50 ? ` ${tr("Many of the other forecast runs bring rain even though the main forecast looks dry: keep an umbrella handy.")}` : ""}
+          <span className="mt-1 block text-xs font-normal opacity-80">{tr(RUNS_EXPLAINED)}</span>
         </p>
       )}
       <ol className="mt-3 grid grid-cols-6 gap-1.5" aria-label={tr("Chance of rain each hour")}>
@@ -88,8 +90,8 @@ export function NextSixHours({ f }: { f: Forecast }) {
   );
 }
 
-/** "Forecast runs: 78 of 122 bring rain in the next 6 hours (ECMWF, GFS, ICON), half of them by 15:00." */
+/** "Chance of rain in the next 6 hours: likely, about 7 in 10. If it rains, most likely from about 15:00." */
 export function ensembleLine(en: EnsembleNext, pct: number): string {
-  const by = en.firstHalf ? `; half of all runs have rain by ${hhmm(en.firstHalf)}` : "";
-  return `Forecast runs: ${en.wetRuns} of ${en.runs} (${pct}%) bring rain in the next 6 hours (${en.models.join(", ")})${by}.`;
+  const by = en.firstHalf && pct >= 50 ? ` If it rains, most likely from about ${hhmm(en.firstHalf)}.` : "";
+  return `Chance of rain in the next 6 hours: ${chancePhrase(pct)}.${by}`;
 }

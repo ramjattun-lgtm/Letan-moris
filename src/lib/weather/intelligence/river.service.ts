@@ -2,6 +2,7 @@
 // within an hour of heavy rain in the hills — even when it is dry in the towns below.
 // These are cautious, documented starting thresholds, not hydrological measurements.
 import { addHours, hhmm, hourStart, nowMU } from "@/lib/time";
+import { chancePhrase } from "./chance";
 
 export type RiverLevel = "low" | "moderate" | "high";
 
@@ -111,8 +112,9 @@ export function applySignals(a: RiverAssessment, s: RiverSignals, upstreamText: 
     const ph = Math.round((s.runs.high / s.runs.total) * 100);
     if (ph >= RUNS_SHARE * 100) level = up(level, "high");
     else if (pm >= RUNS_SHARE * 100) level = up(level, "moderate");
+    // Plain words: the chance of heavy rain over the hills, as "low, about 1 in 8".
     if (s.runs.moderate > 0)
-      evidence.push(`Forecast runs: ${s.runs.moderate} of ${s.runs.total} (${pm}%) bring ${RIVER_RULES.moderate.next3h} mm or more over the hills in the next 3 hours${s.runs.high > 0 ? `; ${s.runs.high} (${ph}%) bring ${RIVER_RULES.high.next3h} mm or more` : ""}.`);
+      evidence.push(`Chance of heavy rain over the hills in the next 3 hours: ${chancePhrase(pm)}.${s.runs.high > 0 ? ` Chance of very heavy rain: ${chancePhrase(ph)}.` : ""}`);
   }
   let message = a.message;
   if (level !== before)
