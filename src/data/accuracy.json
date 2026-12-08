@@ -1,7 +1,7 @@
 {
- "builtAt": "2026-12-07T11:39:27.446Z",
- "from": "2026-11-07",
- "to": "2026-12-07",
+ "builtAt": "2026-12-08T13:19:22.403Z",
+ "from": "2026-11-08",
+ "to": "2026-12-08",
  "days": 30,
  "method": {
   "forecast": "The forecast issued the day before (Open-Meteo Previous Runs API), sorted like the app's wording: under 0.5 mm = dry, 2 mm or more = rain likely, in between = showers possible.",
@@ -16,19 +16,19 @@
     "rainDaysSeen": 13,
     "said": {
      "likely": {
-      "days": 10,
-      "rained": 8
+      "days": 11,
+      "rained": 9
      },
      "possible": {
-      "days": 11,
-      "rained": 5
+      "days": 10,
+      "rained": 4
      },
      "dry": {
       "days": 9,
       "stayedDry": 9
      }
     },
-    "clearCallPct": 89,
+    "clearCallPct": 90,
     "missed": 0,
     "falseAlarms": 2
    },
@@ -82,7 +82,7 @@
     "missed": 0,
     "falseAlarms": 1
    },
-   "tempMaeC": 0.5
+   "tempMaeC": 0.6
   },
   "west": {
    "name": "West",
@@ -216,7 +216,7 @@
   "FIMR": {
    "name": "Plaine Corail airport (Rodrigues)",
    "region": "rodrigues",
-   "reports": 684,
+   "reports": 685,
    "rain": {
     "days": 30,
     "rainDaysSeen": 6,
@@ -238,7 +238,7 @@
     "missed": 0,
     "falseAlarms": 4
    },
-   "tempMaeC": 1.6
+   "tempMaeC": 1.5
   }
  }
 }
