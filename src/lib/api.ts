@@ -2,10 +2,12 @@ import { NextResponse } from "next/server";
 import { NotFoundError } from "@/lib/weather/services/forecast.service";
 import { ProviderError } from "@/lib/weather/providers/weather-provider.interface";
 
-/** Shared JSON response with CDN caching so visitors are served from cache, not the provider. */
+/** Shared JSON response with CDN caching so visitors are served from cache, not the provider.
+ * The CDN may hand out an old copy for at most 10 minutes while it fetches a new one (it was 24 h,
+ * and a phone in Mauritius got a 17-hour-old forecast). The app keeps its own saved copy for offline use. */
 export function ok(data: unknown, sMaxAge = 900) {
   return NextResponse.json(data, {
-    headers: { "Cache-Control": `public, s-maxage=${sMaxAge}, stale-while-revalidate=86400` },
+    headers: { "Cache-Control": `public, s-maxage=${sMaxAge}, stale-while-revalidate=600` },
   });
 }
 

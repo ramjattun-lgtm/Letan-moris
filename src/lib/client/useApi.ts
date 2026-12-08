@@ -72,8 +72,18 @@ export function useApi<T>(url: string | null, opts: { refreshMin?: number } = {}
         const timer = setTimeout(() => ctrl.abort(), 20_000);
         // Retries ask the service worker for the network only (never its saved copy).
         const fresh = retries.current > 0;
-        const res = await fetch(url, { ...(sameUrl || fresh ? { cache: "no-store" as const } : {}), headers: fresh ? { "x-letan-fresh": "1" } : undefined, signal: ctrl.signal }).finally(() => clearTimeout(timer));
-        const body = await res.json().catch(() => ({}));
+        let res = await fetch(url, { ...(sameUrl || fresh ? { cache: "no-store" as const } : {}), headers: fresh ? { "x-letan-fresh": "1" } : undefined, signal: ctrl.signal }).finally(() => clearTimeout(timer));
+        let body = await res.json().catch(() => ({}));
+        // A cache along the way handed us an old forecast: ask again past every cache (unique address).
+        if (res.ok && !res.headers.get("x-letan-saved-at") && tooOld(body)) {
+          const sep = url.includes("?") ? "&" : "?";
+          const again = await fetch(`${url}${sep}fresh=${Date.now()}`, { cache: "no-store", headers: { "x-letan-fresh": "1" } }).catch(() => null);
+          const b2 = again?.ok ? await again.json().catch(() => null) : null;
+          if (again && b2 && !tooOld(b2)) {
+            res = again;
+            body = b2;
+          }
+        }
         if (!res.ok) throw new Error(body?.message ?? `Request failed (${res.status})`);
         // The service worker may answer with a saved copy when the network is slow: keep its real age.
         const swSaved = res.headers.get("x-letan-saved-at");
@@ -101,4 +111,11 @@ export function useApi<T>(url: string | null, opts: { refreshMin?: number } = {}
   }, [url, nonce]);
 
   return { ...state, reload };
+}
+
+/** Data that says when it was fetched from the weather provider, and that was more than 2 hours ago. */
+function tooOld(body: unknown): boolean {
+  const at = (body as { provenance?: { retrievedAt?: string } } | null)?.provenance?.retrievedAt;
+  const t = at ? Date.parse(at) : NaN;
+  return Number.isFinite(t) && Date.now() - t > 2 * 3600_000;
 }

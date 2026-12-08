@@ -2,7 +2,7 @@
 // - App code (/_next/static/, icons, fonts): cache first. These files never change once built.
 // - Pages: show the saved copy at once if the network is slow (over 3 s), and refresh it in the background.
 // - API: network first with a 6 s limit, then the last saved copy (the app labels it as saved / out of date).
-const VERSION = "letan-v5";
+const VERSION = "letan-v6";
 const MAX_QUICK_AGE_MS = 6 * 3600 * 1000; // a saved API copy older than this is only used when the network fails
 const SHELL = ["/", "/rain", "/map", "/cyclone", "/marine", "/locations", "/about", "/lite", "/offline.html"];
 const PAGE_WAIT_MS = 3000;
@@ -77,6 +77,8 @@ self.addEventListener("fetch", (e) => {
 
   if (url.pathname.startsWith("/api/")) {
     // The app's retries ask for fresh data only: network, and the saved copy only if the network fails.
+    // "fresh=" addresses are one-off asks past every cache: don't keep a copy of each.
+    if (url.searchParams.has("fresh")) return;
     if (req.headers.get("x-letan-fresh")) {
       e.respondWith(fetch(req).then((res) => save(req, res)).catch(async () => (await caches.match(req)) || Response.error()));
       return;
