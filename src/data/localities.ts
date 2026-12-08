@@ -67,6 +67,8 @@ export const LOCALITIES: Locality[] = [
   { id: "mont-choisy", name: "Mont Choisy", aliases: ["Mon Choisy"], island: "mauritius", district: "Pamplemousses", region: "north", kind: "beach", lat: -20.023, lon: 57.553 },
   { id: "pointe-aux-piments", name: "Pointe aux Piments", island: "mauritius", district: "Pamplemousses", region: "north", kind: "village", lat: -20.065, lon: 57.517 },
   { id: "baie-du-tombeau", name: "Baie du Tombeau", island: "mauritius", district: "Pamplemousses", region: "north", kind: "village", lat: -20.1186, lon: 57.5106 },
+  { id: "terre-rouge", name: "Terre Rouge", island: "mauritius", district: "Pamplemousses", region: "north", kind: "village", lat: -20.126, lon: 57.527 },
+  { id: "arsenal", name: "Arsenal", aliases: ["Balaclava"], island: "mauritius", district: "Pamplemousses", region: "north", kind: "village", lat: -20.1, lon: 57.538 },
   // ——— Rivière du Rempart ———
   { id: "grand-baie", name: "Grand Baie", aliases: ["Grand-Baie", "Granbe"], island: "mauritius", district: "Rivière du Rempart", region: "north", kind: "beach", lat: -20.013, lon: 57.58, onMap: true },
   { id: "pereybere", name: "Pereybère", aliases: ["Pereybere"], island: "mauritius", district: "Rivière du Rempart", region: "north", kind: "beach", lat: -19.9947, lon: 57.59 },
@@ -93,6 +95,9 @@ export const LOCALITIES: Locality[] = [
   { id: "souillac", name: "Souillac", aliases: ["Gris Gris"], island: "mauritius", district: "Savanne", region: "south", kind: "village", lat: -20.5167, lon: 57.5167, onMap: true },
   { id: "chemin-grenier", name: "Chemin Grenier", island: "mauritius", district: "Savanne", region: "south", kind: "village", lat: -20.4872, lon: 57.4656 },
   { id: "surinam", name: "Surinam", island: "mauritius", district: "Savanne", region: "south", kind: "village", lat: -20.5097, lon: 57.505 },
+  { id: "riviere-des-anguilles", name: "Rivière des Anguilles", aliases: ["Riviere des Anguilles", "Larivier Zangi"], island: "mauritius", district: "Savanne", region: "south", kind: "village", lat: -20.486, lon: 57.553 },
+  { id: "riviere-des-galets", name: "Rivière des Galets", aliases: ["Riviere des Galets"], island: "mauritius", district: "Savanne", region: "south", kind: "village", lat: -20.505, lon: 57.47 },
+  { id: "riviere-du-poste", name: "Rivière du Poste", aliases: ["Riviere du Poste"], island: "mauritius", district: "Savanne", region: "south", kind: "village", lat: -20.4287, lon: 57.5749 },
   { id: "bel-ombre", name: "Bel Ombre", island: "mauritius", district: "Savanne", region: "south", kind: "beach", lat: -20.5, lon: 57.4, onMap: true },
   { id: "grand-bois", name: "Grand Bois", island: "mauritius", district: "Savanne", region: "high-ground", kind: "village", lat: -20.4183, lon: 57.5469 },
   { id: "grand-bassin", name: "Grand Bassin", aliases: ["Ganga Talao"], island: "mauritius", district: "Savanne", region: "high-ground", kind: "landmark", lat: -20.4181, lon: 57.4925, onMap: true },

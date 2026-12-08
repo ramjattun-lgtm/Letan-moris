@@ -26,3 +26,9 @@
 - While an MMS warning is entered in `src/data/official-status.ts`, forecast posts and reels stop. Only a quiet "Follow MMS" reel is made (MMS wording copied exactly, no forecast numbers, no music), and it always waits for the owner's approval. If the MMS wording changes before approval, it is blocked.
 - Our own alerts in reels (heavy-rain risk, River watch, strong earthquakes) are labelled "Letan Moris alert", never "warning".
 - River watch HIGH now also sends a phone alert to the areas downstream (estimate from rain, not river levels).
+
+## River watch: more rivers (8 Dec 2026, owner's request)
+- Mauritius: 17 rivers (added Terre Rouge, Tombeau, Citrons, Poste de Flacq, Poste, Anguilles, Galets). Rodrigues: the single Mont Limon entry is now 4 stream areas (Port Mathurin, Cascade Pigeon / Baie aux Huîtres, Port Sud-Est, La Ferme), each alerting its own villages.
+- New places for downstream alerts: Terre Rouge, Arsenal, Rivière du Poste, Rivière des Anguilles, Rivière des Galets.
+- Upstream spots stay approximate (rain forecast and radar over the hills, not catchment boundaries or river levels). Rivière Cascade and Rivière Saint-Denis not added: their course could not be confirmed.
+- Every river's names and places now have French (and Kreol falls back to French); tests/rivers.test.ts checks it.
