@@ -122,7 +122,6 @@ export const FR_MORE: Record<string, string> = {
   "possible": "possible",
   "low": "faible",
   "very low": "très faible",
-  "almost certain": "presque certain",
   "How we know: weather centres run their forecast many times with tiny changes (122 runs here). The share of runs that bring rain is the chance.": "Comment on le sait : les centres météo calculent leur prévision de nombreuses fois avec de petites variations (122 simulations ici). La part des simulations qui donnent de la pluie, c'est le risque.",
   "Most of the other forecast runs stay dry, so treat the rain as possible rather than likely.": "La plupart des autres simulations restent sèches : considérez la pluie comme possible plutôt que probable.",
   "Many of the other forecast runs bring rain even though the main forecast looks dry: keep an umbrella handy.": "Beaucoup d'autres simulations donnent de la pluie alors que la prévision principale semble sèche : gardez un parapluie à portée de main.",

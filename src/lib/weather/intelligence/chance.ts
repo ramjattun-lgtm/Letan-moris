@@ -1,4 +1,4 @@
-// Plain words for a chance: "low, about 1 in 8" instead of "15 of 122 (12%)".
+// Plain words for a chance: "12% (low)" instead of "15 of 122 runs".
 
 export function chanceWord(pct: number): string {
   if (pct >= 90) return "very likely";
@@ -8,15 +8,8 @@ export function chanceWord(pct: number): string {
   return "very low";
 }
 
-export function chanceOdds(pct: number): string {
-  if (pct >= 95) return "almost certain";
-  if (pct >= 50) return `about ${Math.round(pct / 10)} in 10`;
-  if (pct < 3) return "less than 1 in 30";
-  return `about 1 in ${Math.round(100 / pct)}`;
-}
-
-/** "low, about 1 in 8" */
-export const chancePhrase = (pct: number) => `${chanceWord(pct)}, ${chanceOdds(pct)}`;
+/** "12% (low)" */
+export const chancePhrase = (pct: number) => `${pct}% (${chanceWord(pct)})`;
 
 export const RUNS_EXPLAINED =
   "How we know: weather centres run their forecast many times with tiny changes (122 runs here). The share of runs that bring rain is the chance.";

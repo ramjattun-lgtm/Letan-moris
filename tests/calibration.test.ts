@@ -49,9 +49,9 @@ describe("Ensemble forecast runs", () => {
     expect(n.runs).toBe(12);
     expect(n.wetRuns).toBe(9);
     expect(n.firstHalf).toBe("2026-12-07T12:00");
-    expect(ensembleLine(n, 75)).toBe("Chance of rain in the next 6 hours: likely, about 8 in 10. If it rains, most likely from about 12:00.");
-    expect(tr(ensembleLine(n, 75), {}, "fr")).toBe("Risque de pluie dans les 6 prochaines heures : probable, environ 8 sur 10. S'il pleut, ce sera probablement à partir de 12:00 environ.");
-    expect(tr(ensembleLine(n, 12), {}, "mfe")).toBe("Sans lapli dan 6 prosinn erdtan: feb, apepre 1 lor 8.");
+    expect(ensembleLine(n, 75)).toBe("Chance of rain in the next 6 hours: 75% (likely). If it rains, most likely from about 12:00.");
+    expect(tr(ensembleLine(n, 75), {}, "fr")).toBe("Risque de pluie dans les 6 prochaines heures : 75 % (probable). S'il pleut, ce sera probablement à partir de 12:00 environ.");
+    expect(tr(ensembleLine(n, 12), {}, "mfe")).toBe("Sans lapli dan 6 prosinn erdtan: 12% (feb).");
   });
   it("too few runs, or not enough hours left: no line at all", () => {
     expect(ensembleNext(parseEnsemble(raw), "2026-12-07T10:00")).toBeNull();

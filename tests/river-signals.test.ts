@@ -60,8 +60,8 @@ describe("River watch: extra signals", () => {
   });
   it("reasons read in French", () => {
     const a = applySignals(low, { ...none, runs: { total: 122, moderate: 15, high: 1 } }, U, D);
-    expect(a.evidence[0]).toBe("Chance of heavy rain over the hills in the next 3 hours: low, about 1 in 8. Chance of very heavy rain: very low, less than 1 in 30.");
-    expect(tr(a.evidence[0], {}, "fr")).toBe("Risque de fortes pluies sur les hauteurs dans les 3 prochaines heures : faible, environ 1 sur 8. Risque de pluies très fortes : très faible, moins de 1 sur 30.");
+    expect(a.evidence[0]).toBe("Chance of heavy rain over the hills in the next 3 hours: 12% (low). Chance of very heavy rain: 1% (very low).");
+    expect(tr(a.evidence[0], {}, "fr")).toBe("Risque de fortes pluies sur les hauteurs dans les 3 prochaines heures : 12 % (faible). Risque de pluies très fortes : 1 % (très faible).");
     expect(tr("Heavy rain reported upstream in the last hour: Curepipe.", {}, "fr")).toBe("Fortes pluies signalées en amont dans la dernière heure : Curepipe.");
   });
 });

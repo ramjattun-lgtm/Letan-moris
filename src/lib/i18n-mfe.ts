@@ -6,7 +6,6 @@ export const MFE: Record<string, string> = {
   "possible": "posib",
   "low": "feb",
   "very low": "tre feb",
-  "almost certain": "preske sir",
   "How we know: weather centres run their forecast many times with tiny changes (122 runs here). The share of runs that bring rain is the chance.": "Kouma nou kone: bann sant meteo kalkil zot previzion boukou fwa avek ti sanzman (122 fwa isi). Kantite fwa ki amenn lapli, sa mem sans-la.",
   "Most of the other forecast runs stay dry, so treat the rain as possible rather than likely.": "Laplipar lezot similasion res sek: konsider lapli kouma posib plito ki probab.",
   "Many of the other forecast runs bring rain even though the main forecast looks dry: keep an umbrella handy.": "Boukou lezot similasion amenn lapli mem si previzion prinsipal paret sek: gard enn parapli ar ou.",
