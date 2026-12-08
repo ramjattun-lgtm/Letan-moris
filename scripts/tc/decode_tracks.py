@@ -107,7 +107,7 @@ def parse_atcf(text):
     by = {}
     for line in text.splitlines():
         c = [x.strip() for x in line.split(",")]
-        if len(c) < 9 or c[0] != "SH": continue
+        if len(c) < 9 or c[0] not in ("SH", "SI"): continue  # JTWC South Indian basin
         try:
             num, base, tech, tau = c[1], c[2], c[4], int(c[5])
             la = int(c[6][:-1]) / 10 * (-1 if c[6].endswith("S") else 1)
