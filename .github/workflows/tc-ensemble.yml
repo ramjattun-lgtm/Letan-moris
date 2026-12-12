@@ -29,5 +29,7 @@ jobs:
           git fetch origin data || true
           if git rev-parse --verify origin/data >/dev/null 2>&1; then git checkout -B data origin/data; else git checkout --orphan data && git rm -rfq .; fi
           mkdir -p tc && cp /tmp/tc-ensemble.json tc/latest.json
-          git add tc/latest.json
+          # Vercel reads vercel.json from the branch being pushed: tell it never to build this data branch.
+          echo '{ "git": { "deploymentEnabled": false } }' > vercel.json
+          git add tc/latest.json vercel.json
           git diff --cached --quiet || (git commit -qm "Cyclone ensemble tracks" && git push -q origin data)
