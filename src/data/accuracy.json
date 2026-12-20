@@ -1,7 +1,7 @@
 {
- "builtAt": "2026-12-19T07:58:31.385Z",
- "from": "2026-11-19",
- "to": "2026-12-19",
+ "builtAt": "2026-12-20T08:16:06.905Z",
+ "from": "2026-11-20",
+ "to": "2026-12-20",
  "days": 30,
  "method": {
   "forecast": "The forecast issued the day before (Open-Meteo Previous Runs API), sorted like the app's wording: under 0.5 mm = dry, 2 mm or more = rain likely, in between = showers possible.",
@@ -13,7 +13,7 @@
    "name": "North",
    "rain": {
     "days": 30,
-    "rainDaysSeen": 20,
+    "rainDaysSeen": 19,
     "said": {
      "likely": {
       "days": 15,
@@ -21,7 +21,7 @@
      },
      "possible": {
       "days": 10,
-      "rained": 6
+      "rained": 5
      },
      "dry": {
       "days": 5,
@@ -38,14 +38,14 @@
    "name": "East",
    "rain": {
     "days": 30,
-    "rainDaysSeen": 23,
+    "rainDaysSeen": 22,
     "said": {
      "likely": {
-      "days": 22,
-      "rained": 20
+      "days": 21,
+      "rained": 19
      },
      "possible": {
-      "days": 3,
+      "days": 4,
       "rained": 2
      },
      "dry": {
@@ -53,7 +53,7 @@
       "stayedDry": 4
      }
     },
-    "clearCallPct": 89,
+    "clearCallPct": 88,
     "missed": 1,
     "falseAlarms": 2
    },
@@ -113,14 +113,14 @@
    "name": "Central Plateau",
    "rain": {
     "days": 30,
-    "rainDaysSeen": 25,
+    "rainDaysSeen": 26,
     "said": {
      "likely": {
-      "days": 22,
-      "rained": 22
+      "days": 23,
+      "rained": 23
      },
      "possible": {
-      "days": 6,
+      "days": 5,
       "rained": 3
      },
      "dry": {
@@ -141,11 +141,11 @@
     "rainDaysSeen": 20,
     "said": {
      "likely": {
-      "days": 19,
+      "days": 20,
       "rained": 16
      },
      "possible": {
-      "days": 4,
+      "days": 3,
       "rained": 3
      },
      "dry": {
@@ -153,9 +153,9 @@
       "stayedDry": 6
      }
     },
-    "clearCallPct": 85,
+    "clearCallPct": 81,
     "missed": 1,
-    "falseAlarms": 3
+    "falseAlarms": 4
    },
    "tempMaeC": 0.7
   },
@@ -166,12 +166,12 @@
     "rainDaysSeen": 15,
     "said": {
      "likely": {
-      "days": 10,
-      "rained": 10
+      "days": 11,
+      "rained": 11
      },
      "possible": {
-      "days": 11,
-      "rained": 4
+      "days": 10,
+      "rained": 3
      },
      "dry": {
       "days": 9,
@@ -216,17 +216,17 @@
   "FIMR": {
    "name": "Plaine Corail airport (Rodrigues)",
    "region": "rodrigues",
-   "reports": 690,
+   "reports": 688,
    "rain": {
     "days": 30,
-    "rainDaysSeen": 7,
+    "rainDaysSeen": 8,
     "said": {
      "likely": {
-      "days": 8,
-      "rained": 3
+      "days": 9,
+      "rained": 4
      },
      "possible": {
-      "days": 13,
+      "days": 12,
       "rained": 3
      },
      "dry": {
@@ -234,7 +234,7 @@
       "stayedDry": 8
      }
     },
-    "clearCallPct": 65,
+    "clearCallPct": 67,
     "missed": 1,
     "falseAlarms": 5
    },
