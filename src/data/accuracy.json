@@ -1,7 +1,7 @@
 {
- "builtAt": "2026-12-20T08:16:06.905Z",
- "from": "2026-11-20",
- "to": "2026-12-20",
+ "builtAt": "2026-12-21T09:00:24.088Z",
+ "from": "2026-11-21",
+ "to": "2026-12-21",
  "days": 30,
  "method": {
   "forecast": "The forecast issued the day before (Open-Meteo Previous Runs API), sorted like the app's wording: under 0.5 mm = dry, 2 mm or more = rain likely, in between = showers possible.",
@@ -63,14 +63,14 @@
    "name": "South",
    "rain": {
     "days": 30,
-    "rainDaysSeen": 22,
+    "rainDaysSeen": 23,
     "said": {
      "likely": {
-      "days": 21,
-      "rained": 21
+      "days": 22,
+      "rained": 22
      },
      "possible": {
-      "days": 5,
+      "days": 4,
       "rained": 1
      },
      "dry": {
@@ -88,14 +88,14 @@
    "name": "West",
    "rain": {
     "days": 30,
-    "rainDaysSeen": 18,
+    "rainDaysSeen": 17,
     "said": {
      "likely": {
-      "days": 17,
-      "rained": 14
+      "days": 16,
+      "rained": 13
      },
      "possible": {
-      "days": 5,
+      "days": 6,
       "rained": 2
      },
      "dry": {
@@ -103,11 +103,11 @@
       "stayedDry": 6
      }
     },
-    "clearCallPct": 80,
+    "clearCallPct": 79,
     "missed": 2,
     "falseAlarms": 3
    },
-   "tempMaeC": 0.8
+   "tempMaeC": 0.7
   },
   "plateau": {
    "name": "Central Plateau",
@@ -138,7 +138,7 @@
    "name": "Port Louis",
    "rain": {
     "days": 30,
-    "rainDaysSeen": 20,
+    "rainDaysSeen": 19,
     "said": {
      "likely": {
       "days": 20,
@@ -146,7 +146,7 @@
      },
      "possible": {
       "days": 3,
-      "rained": 3
+      "rained": 2
      },
      "dry": {
       "days": 7,
@@ -163,14 +163,14 @@
    "name": "Rodrigues",
    "rain": {
     "days": 30,
-    "rainDaysSeen": 15,
+    "rainDaysSeen": 16,
     "said": {
      "likely": {
-      "days": 11,
-      "rained": 11
+      "days": 12,
+      "rained": 12
      },
      "possible": {
-      "days": 10,
+      "days": 9,
       "rained": 3
      },
      "dry": {
@@ -195,11 +195,11 @@
     "rainDaysSeen": 10,
     "said": {
      "likely": {
-      "days": 21,
+      "days": 22,
       "rained": 9
      },
      "possible": {
-      "days": 5,
+      "days": 4,
       "rained": 1
      },
      "dry": {
@@ -207,9 +207,9 @@
       "stayedDry": 4
      }
     },
-    "clearCallPct": 52,
+    "clearCallPct": 50,
     "missed": 0,
-    "falseAlarms": 12
+    "falseAlarms": 13
    },
    "tempMaeC": 1.3
   },
@@ -219,14 +219,14 @@
    "reports": 688,
    "rain": {
     "days": 30,
-    "rainDaysSeen": 8,
+    "rainDaysSeen": 9,
     "said": {
      "likely": {
-      "days": 9,
-      "rained": 4
+      "days": 10,
+      "rained": 5
      },
      "possible": {
-      "days": 12,
+      "days": 11,
       "rained": 3
      },
      "dry": {
@@ -234,7 +234,7 @@
       "stayedDry": 8
      }
     },
-    "clearCallPct": 67,
+    "clearCallPct": 68,
     "missed": 1,
     "falseAlarms": 5
    },
