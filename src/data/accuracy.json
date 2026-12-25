@@ -1,7 +1,7 @@
 {
- "builtAt": "2026-12-24T08:55:48.584Z",
- "from": "2026-11-24",
- "to": "2026-12-24",
+ "builtAt": "2026-12-25T09:04:51.634Z",
+ "from": "2026-11-25",
+ "to": "2026-12-25",
  "days": 30,
  "method": {
   "forecast": "The forecast issued the day before (Open-Meteo Previous Runs API), sorted like the app's wording: under 0.5 mm = dry, 2 mm or more = rain likely, in between = showers possible.",
@@ -13,24 +13,24 @@
    "name": "North",
    "rain": {
     "days": 30,
-    "rainDaysSeen": 18,
+    "rainDaysSeen": 17,
     "said": {
      "likely": {
-      "days": 15,
+      "days": 16,
       "rained": 13
      },
      "possible": {
-      "days": 11,
-      "rained": 4
+      "days": 10,
+      "rained": 3
      },
      "dry": {
       "days": 4,
       "stayedDry": 3
      }
     },
-    "clearCallPct": 84,
+    "clearCallPct": 80,
     "missed": 1,
-    "falseAlarms": 2
+    "falseAlarms": 3
    },
    "tempMaeC": 0.8
   },
@@ -38,11 +38,11 @@
    "name": "East",
    "rain": {
     "days": 30,
-    "rainDaysSeen": 21,
+    "rainDaysSeen": 20,
     "said": {
      "likely": {
       "days": 21,
-      "rained": 18
+      "rained": 17
      },
      "possible": {
       "days": 5,
@@ -53,9 +53,9 @@
       "stayedDry": 3
      }
     },
-    "clearCallPct": 84,
+    "clearCallPct": 80,
     "missed": 1,
-    "falseAlarms": 3
+    "falseAlarms": 4
    },
    "tempMaeC": 0.7
   },
@@ -63,19 +63,19 @@
    "name": "South",
    "rain": {
     "days": 30,
-    "rainDaysSeen": 23,
+    "rainDaysSeen": 22,
     "said": {
      "likely": {
-      "days": 23,
-      "rained": 23
+      "days": 22,
+      "rained": 22
      },
      "possible": {
       "days": 4,
       "rained": 0
      },
      "dry": {
-      "days": 3,
-      "stayedDry": 3
+      "days": 4,
+      "stayedDry": 4
      }
     },
     "clearCallPct": 100,
@@ -95,19 +95,19 @@
       "rained": 12
      },
      "possible": {
-      "days": 8,
+      "days": 9,
       "rained": 2
      },
      "dry": {
-      "days": 8,
-      "stayedDry": 6
+      "days": 7,
+      "stayedDry": 5
      }
     },
-    "clearCallPct": 82,
+    "clearCallPct": 81,
     "missed": 2,
     "falseAlarms": 2
    },
-   "tempMaeC": 0.7
+   "tempMaeC": 0.8
   },
   "plateau": {
    "name": "Central Plateau",
@@ -138,24 +138,24 @@
    "name": "Port Louis",
    "rain": {
     "days": 30,
-    "rainDaysSeen": 18,
+    "rainDaysSeen": 17,
     "said": {
      "likely": {
-      "days": 20,
+      "days": 21,
       "rained": 15
      },
      "possible": {
-      "days": 3,
-      "rained": 2
+      "days": 2,
+      "rained": 1
      },
      "dry": {
       "days": 7,
       "stayedDry": 6
      }
     },
-    "clearCallPct": 78,
+    "clearCallPct": 75,
     "missed": 1,
-    "falseAlarms": 5
+    "falseAlarms": 6
    },
    "tempMaeC": 0.8
   },
@@ -163,19 +163,19 @@
    "name": "Rodrigues",
    "rain": {
     "days": 30,
-    "rainDaysSeen": 16,
+    "rainDaysSeen": 15,
     "said": {
      "likely": {
-      "days": 11,
-      "rained": 11
+      "days": 10,
+      "rained": 10
      },
      "possible": {
       "days": 11,
       "rained": 4
      },
      "dry": {
-      "days": 8,
-      "stayedDry": 7
+      "days": 9,
+      "stayedDry": 8
      }
     },
     "clearCallPct": 95,
@@ -189,22 +189,22 @@
   "FIMP": {
    "name": "Plaisance airport",
    "region": "south",
-   "reports": 713,
+   "reports": 712,
    "rain": {
     "days": 30,
-    "rainDaysSeen": 9,
+    "rainDaysSeen": 8,
     "said": {
      "likely": {
-      "days": 23,
-      "rained": 9
+      "days": 22,
+      "rained": 8
      },
      "possible": {
       "days": 4,
       "rained": 0
      },
      "dry": {
-      "days": 3,
-      "stayedDry": 3
+      "days": 4,
+      "stayedDry": 4
      }
     },
     "clearCallPct": 46,
@@ -226,15 +226,15 @@
       "rained": 6
      },
      "possible": {
-      "days": 12,
+      "days": 11,
       "rained": 3
      },
      "dry": {
-      "days": 8,
-      "stayedDry": 7
+      "days": 9,
+      "stayedDry": 8
      }
     },
-    "clearCallPct": 72,
+    "clearCallPct": 74,
     "missed": 1,
     "falseAlarms": 4
    },
