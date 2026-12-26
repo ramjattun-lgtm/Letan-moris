@@ -1,7 +1,7 @@
 {
- "builtAt": "2026-12-25T09:04:51.634Z",
- "from": "2026-11-25",
- "to": "2026-12-25",
+ "builtAt": "2026-12-26T08:43:34.794Z",
+ "from": "2026-11-26",
+ "to": "2026-12-26",
  "days": 30,
  "method": {
   "forecast": "The forecast issued the day before (Open-Meteo Previous Runs API), sorted like the app's wording: under 0.5 mm = dry, 2 mm or more = rain likely, in between = showers possible.",
@@ -13,7 +13,7 @@
    "name": "North",
    "rain": {
     "days": 30,
-    "rainDaysSeen": 17,
+    "rainDaysSeen": 18,
     "said": {
      "likely": {
       "days": 16,
@@ -21,7 +21,7 @@
      },
      "possible": {
       "days": 10,
-      "rained": 3
+      "rained": 4
      },
      "dry": {
       "days": 4,
@@ -63,19 +63,19 @@
    "name": "South",
    "rain": {
     "days": 30,
-    "rainDaysSeen": 22,
+    "rainDaysSeen": 21,
     "said": {
      "likely": {
-      "days": 22,
-      "rained": 22
+      "days": 21,
+      "rained": 21
      },
      "possible": {
       "days": 4,
       "rained": 0
      },
      "dry": {
-      "days": 4,
-      "stayedDry": 4
+      "days": 5,
+      "stayedDry": 5
      }
     },
     "clearCallPct": 100,
@@ -95,15 +95,15 @@
       "rained": 12
      },
      "possible": {
-      "days": 9,
+      "days": 8,
       "rained": 2
      },
      "dry": {
-      "days": 7,
-      "stayedDry": 5
+      "days": 8,
+      "stayedDry": 6
      }
     },
-    "clearCallPct": 81,
+    "clearCallPct": 82,
     "missed": 2,
     "falseAlarms": 2
    },
@@ -189,13 +189,13 @@
   "FIMP": {
    "name": "Plaisance airport",
    "region": "south",
-   "reports": 712,
+   "reports": 711,
    "rain": {
     "days": 30,
     "rainDaysSeen": 8,
     "said": {
      "likely": {
-      "days": 22,
+      "days": 21,
       "rained": 8
      },
      "possible": {
@@ -203,20 +203,20 @@
       "rained": 0
      },
      "dry": {
-      "days": 4,
-      "stayedDry": 4
+      "days": 5,
+      "stayedDry": 5
      }
     },
-    "clearCallPct": 46,
+    "clearCallPct": 50,
     "missed": 0,
-    "falseAlarms": 14
+    "falseAlarms": 13
    },
    "tempMaeC": 1.4
   },
   "FIMR": {
    "name": "Plaine Corail airport (Rodrigues)",
    "region": "rodrigues",
-   "reports": 689,
+   "reports": 690,
    "rain": {
     "days": 30,
     "rainDaysSeen": 10,
