@@ -1,7 +1,7 @@
 {
- "builtAt": "2026-12-26T08:43:34.794Z",
- "from": "2026-11-26",
- "to": "2026-12-26",
+ "builtAt": "2026-12-27T08:55:57.834Z",
+ "from": "2026-11-27",
+ "to": "2026-12-27",
  "days": 30,
  "method": {
   "forecast": "The forecast issued the day before (Open-Meteo Previous Runs API), sorted like the app's wording: under 0.5 mm = dry, 2 mm or more = rain likely, in between = showers possible.",
@@ -20,15 +20,15 @@
       "rained": 13
      },
      "possible": {
-      "days": 10,
+      "days": 9,
       "rained": 4
      },
      "dry": {
-      "days": 4,
-      "stayedDry": 3
+      "days": 5,
+      "stayedDry": 4
      }
     },
-    "clearCallPct": 80,
+    "clearCallPct": 81,
     "missed": 1,
     "falseAlarms": 3
    },
@@ -41,11 +41,11 @@
     "rainDaysSeen": 20,
     "said": {
      "likely": {
-      "days": 21,
+      "days": 20,
       "rained": 17
      },
      "possible": {
-      "days": 5,
+      "days": 6,
       "rained": 2
      },
      "dry": {
@@ -53,9 +53,9 @@
       "stayedDry": 3
      }
     },
-    "clearCallPct": 80,
+    "clearCallPct": 83,
     "missed": 1,
-    "falseAlarms": 4
+    "falseAlarms": 3
    },
    "tempMaeC": 0.7
   },
@@ -91,23 +91,23 @@
     "rainDaysSeen": 16,
     "said": {
      "likely": {
-      "days": 14,
-      "rained": 12
+      "days": 13,
+      "rained": 11
      },
      "possible": {
-      "days": 8,
-      "rained": 2
+      "days": 9,
+      "rained": 3
      },
      "dry": {
       "days": 8,
       "stayedDry": 6
      }
     },
-    "clearCallPct": 82,
+    "clearCallPct": 81,
     "missed": 2,
     "falseAlarms": 2
    },
-   "tempMaeC": 0.8
+   "tempMaeC": 0.7
   },
   "plateau": {
    "name": "Central Plateau",
@@ -116,20 +116,20 @@
     "rainDaysSeen": 24,
     "said": {
      "likely": {
-      "days": 24,
-      "rained": 22
+      "days": 23,
+      "rained": 21
      },
      "possible": {
       "days": 4,
       "rained": 2
      },
      "dry": {
-      "days": 2,
+      "days": 3,
       "stayedDry": 2
      }
     },
-    "clearCallPct": 92,
-    "missed": 0,
+    "clearCallPct": 88,
+    "missed": 1,
     "falseAlarms": 2
    },
    "tempMaeC": 0.7
@@ -138,19 +138,19 @@
    "name": "Port Louis",
    "rain": {
     "days": 30,
-    "rainDaysSeen": 17,
+    "rainDaysSeen": 16,
     "said": {
      "likely": {
-      "days": 21,
-      "rained": 15
+      "days": 20,
+      "rained": 14
      },
      "possible": {
       "days": 2,
       "rained": 1
      },
      "dry": {
-      "days": 7,
-      "stayedDry": 6
+      "days": 8,
+      "stayedDry": 7
      }
     },
     "clearCallPct": 75,
@@ -170,15 +170,15 @@
       "rained": 10
      },
      "possible": {
-      "days": 11,
+      "days": 12,
       "rained": 4
      },
      "dry": {
-      "days": 9,
-      "stayedDry": 8
+      "days": 8,
+      "stayedDry": 7
      }
     },
-    "clearCallPct": 95,
+    "clearCallPct": 94,
     "missed": 1,
     "falseAlarms": 0
    },
@@ -189,7 +189,7 @@
   "FIMP": {
    "name": "Plaisance airport",
    "region": "south",
-   "reports": 711,
+   "reports": 712,
    "rain": {
     "days": 30,
     "rainDaysSeen": 8,
@@ -219,7 +219,7 @@
    "reports": 690,
    "rain": {
     "days": 30,
-    "rainDaysSeen": 10,
+    "rainDaysSeen": 11,
     "said": {
      "likely": {
       "days": 10,
@@ -227,7 +227,7 @@
      },
      "possible": {
       "days": 11,
-      "rained": 3
+      "rained": 4
      },
      "dry": {
       "days": 9,
